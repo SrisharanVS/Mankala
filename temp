@@ -1,0 +1,21 @@
+Component {
+			id: holeComponent
+			Rectangle {
+				width: parent.width * 0.2
+				height: parent.width * 0.2
+				radius: width/2
+				color: "red"
+				border.color: "black"
+				border.width: width * 0.1
+				anchors.centerIn: parent
+			}
+		}
+		Item {
+			width: 0
+			height: 0
+			Component.onCompleted: {
+				var hole = holeComponent.createObject(parent);
+			//	hole.x = 50;
+			//	hole.y = 50;
+			}
+		}
