@@ -1,0 +1,218 @@
+import QtQuick
+import QtQuick.Window
+import QtQuick.Controls
+import QtQuick.Layouts
+import Mankala 1.0
+
+Rectangle {
+	property int screenWidth: 0
+	property int screenHeight: 0
+	property string boardName: ""
+	width: screenWidth
+	height: screenHeight
+	property int pitCount: boardName === "Oware" ? 4 :
+						   boardName === "Pallanguli" ? 7 :
+						   boardName === "Bohnenspiel" ? 6 : 6
+
+	Dialog {
+		id: gameOverDialog
+		// title: "Game Over"
+		// modality: Qt.ApplicationModal
+		standardButtons: Dialog.Ok
+		visible: false
+
+		onAccepted: {
+			// window.stack.pop()
+		}
+
+		contentItem: Text {
+			text: "Game has ended."
+			padding: 10
+		}
+	}
+
+	Connections {
+		target: game
+		onGameOver:(winner) => {
+					   if(winner === Enums.PLAYER_1) {
+						   console.log("Game over! Winner: Player 1")
+						   gameOverDialog.title = `Game Over - Player1 Wins!`
+						   gameOverDialog.visible = true
+					   }
+					   else if(winner === Enums.PLAYER_2) {
+						   console.log("Game over! Winner: Player 2")
+						   gameOverDialog.title = `Game Over - Player2 Wins!`
+						   gameOverDialog.visible = true
+					   }
+		}
+	}
+
+	Rectangle {
+		anchors.topMargin: parent.height * 0.05
+		anchors.bottomMargin: parent.height * 0.05
+		anchors.leftMargin: parent.width * 0.05
+		anchors.rightMargin: parent.width * 0.30
+		anchors.fill: parent
+		color: "green"
+
+		Column {
+			id: board
+			anchors.fill: parent
+
+			Rectangle {
+				width: parent.width
+				height: parent.height * 0.1
+				color: "yellow"
+
+				Rectangle {
+					width: parent.width * 0.8
+					height: parent.height
+					anchors.centerIn: parent
+					color: "gray"
+					radius: 20
+
+					Text {
+						color: "black"
+						rotation: 90
+						text: game.board[13]
+						// text: "1"
+						font.pixelSize: 24
+						anchors.centerIn: parent
+					}
+				}
+			}
+
+			Row {
+				width: parent.width
+				height: parent.height * 0.8
+				// anchors.fill: parent
+
+				Column {
+					id: leftCol
+					width: parent.width/2
+					height: parent.height
+					property real pitSize: parent.width * 0.2
+					spacing: (height - (pitCount * pitSize)) / (pitCount - 1)
+
+					Repeater {
+						model: pitCount
+
+						Rectangle {
+							width: leftCol.pitSize
+							height: width
+							radius: width / 2
+							color: "brown"
+							anchors.horizontalCenter: parent.horizontalCenter
+
+							MouseArea {
+								anchors.fill: parent
+								onClicked: {
+									game.player1Turn(index)
+									// game.isGameOver("player1")
+									// game.isGameOver("player2")
+								}
+							}
+
+							Text {
+								color: "black"
+								rotation: 90
+								font.pixelSize: 24
+								// text: pitCount
+								text: game.board[index + 1]
+								anchors.centerIn: parent
+							}
+
+						}
+					}
+				}
+
+				Column {
+					id: rightCol
+					width: parent.width/2
+					height: parent.height
+					property int pitSize: parent.width * 0.2
+					spacing: (height - (pitCount * pitSize)) / (pitCount - 1)
+
+					Repeater {
+						model: pitCount
+
+						Rectangle {
+							width: rightCol.pitSize
+							height: width
+							radius: width / 2
+							color: "brown"
+							anchors.horizontalCenter: parent.horizontalCenter
+
+							MouseArea {
+								anchors.fill: parent
+								onClicked: {
+									game.player2Turn(2 * pitCount - index - 1)
+									// game.isGameOver("player1")
+									// game.isGameOver("player2")
+								}
+							}
+
+							Text {
+								color: "black"
+								rotation: 90
+								font.pixelSize: 24
+								// text: pitCount
+								text: game.board[2 * pitCount - index - 1 + 1]
+								anchors.centerIn: parent
+							}
+						}
+					}
+				}
+			}
+
+			Rectangle {
+				// Layout.alignment: Qt.AlignHCenter
+				width: parent.width
+				height: parent.height * 0.1
+				color: "yellow"
+
+				Rectangle {
+					width: parent.width * 0.8
+					height: parent.height
+					anchors.centerIn: parent
+					color: "gray"
+					radius: 20
+
+					Text {
+						color: "black"
+						rotation: 90
+						text: game.board[0]
+						// text: "0"
+						font.pixelSize: 24
+						anchors.centerIn: parent
+					}
+				}
+			}
+		}
+	}
+	Rectangle {
+		id: backButton
+		width: 40
+		height: 100
+		color: "lightgray"
+		radius: 8
+		anchors.right: parent.right
+		anchors.verticalCenter: parent.verticalCenter
+
+		Text {
+			text: "Back"
+			anchors.centerIn: parent
+			rotation: -90
+			font.pixelSize: 16
+			transformOrigin: Item.Center
+		}
+
+		MouseArea {
+			anchors.fill: parent
+			onClicked: {
+				window.stack.pop()
+			}
+			cursorShape: Qt.PointingHandCursor
+		}
+	}
+}

@@ -1,0 +1,156 @@
+#include "Game.h"
+#include <MankalaEngineWrappers.h>
+#include <QObject>
+#include <QVariantList>
+#include <bohnenspielrules.h>
+#include <iostream>
+#include <mankalaengine.h>
+#include <memory>
+#include <moveselection.h>
+#include <owarerules.h>
+#include <rules.h>
+#include <utility>
+#include <QDebug>
+
+Game::Game()
+    : QObject() {
+    m_board.fill(QVariant(6),12);
+    m_player1 = MankalaEngine::player_1;
+    m_player2 = MankalaEngine::player_2;
+}
+
+bool Game::isValidMove(int move)
+{
+    return o_board->holes.at(move) != 0;
+}
+
+QVariantList Game::getBoard() const {
+    QVariantList padded = m_board;
+    padded.prepend(o_board->stores.at(m_player2));
+    padded.append(o_board->stores.at(m_player1));
+    // for(int i=0;i<12;i++)
+    // {
+    //     qDebug() << o_board.holes.at(i) << " ";
+    // }
+    return padded;
+}
+
+void Game::setVariantType(const QString& variantName) {
+    if(variantName == "Bohnenspiel") {
+        o_board = std::make_unique<MankalaEngine::BohnenspielBoard>();
+        o_rules = std::make_unique<MankalaEngine::BohnenspielRules>();
+        m_variant = MankalaEngineWrappers::BOHNENSPIEL;
+        pitCount = 6;
+        m_board.fill(QVariant(6),12);
+    }
+    else if(variantName == "Oware") {
+        o_board = std::make_unique<MankalaEngine::OwareBoard>();
+        o_rules = std::make_unique<MankalaEngine::OwareRules>();
+        m_variant = MankalaEngineWrappers::OWARE;
+        pitCount = 4;
+        m_board.fill(QVariant(4),12);
+    }
+    // else if(variantName == "Pallanguli") {
+    //     o_board = std::make_unique<MankalaEngine::PallanguliBoard>();
+    //     o_rules = std::make_unique<MankalaEngine::PallanguliRules>();
+    // }
+}
+
+void Game::player1Turn(int move) {
+    if(playerTurn == true && isValidMove(move))
+    {
+        playerTurn = false;
+        o_rules->move(move, m_player1, *o_board);
+
+        for(int i=0;i<2*pitCount;i++)
+        {
+            m_board[i] = o_board->holes.at(i);
+        }
+        Q_EMIT boardChanged();
+        isGameOver("player1");
+    }
+}
+
+void Game::player2Turn(int move) {
+    if(playerTurn == false && isValidMove(move))
+    {
+        playerTurn = true;
+        o_rules->move(move, m_player2, *o_board);
+
+        for(int i=0;i<2*pitCount;i++)
+        {
+            m_board[i] = o_board->holes.at(i);
+        }
+        Q_EMIT boardChanged();
+        isGameOver("player1");
+    }
+}
+
+void Game::isGameOver(const QString& player) {
+    int count = 0;
+    for(int i = 0;i < pitCount;i++) {
+        // qDebug() << m_variant;
+        // if(m_variant == MankalaEngineWrappers::OWARE) {
+        //     if(o_board->holes.at(i) > 24)
+        //     {
+        //         Q_EMIT gameOver(MankalaEngineWrappers::PLAYER_1);
+        //     }
+        // }
+        if(!isValidMove(i)) {
+            qDebug() << "COUNT: " << count << Qt::endl;
+            if(count < pitCount - 1) {
+                count++;
+            }
+            else if(count == pitCount - 1) {
+                MankalaEngineWrappers::Player winner = finishGame("player2");
+                Q_EMIT gameOver(winner);
+            }
+        }
+    }
+    count = 0;
+    for(int i = pitCount;i < 2 * pitCount;i++) {
+        // if(m_variant == MankalaEngineWrappers::OWARE) {
+        //     if(o_board->holes.at(i) > 24)
+        //     {
+        //         Q_EMIT gameOver(MankalaEngineWrappers::PLAYER_2);
+        //     }
+        // }
+        if(!isValidMove(i)) {
+            qDebug() << "COUNT: " << count << Qt::endl;
+            if(count < pitCount - 1) {
+                count++;
+            }
+            else if(count == pitCount - 1) {
+                MankalaEngineWrappers::Player winner = finishGame("player1");
+                Q_EMIT gameOver(winner);
+            }
+        }
+    }
+}
+
+MankalaEngineWrappers::Player Game::finishGame(const QString& decider) {
+    if(decider == "player1") {
+        for(int i = 0;i < pitCount;i++) {
+            o_board->stores.at(m_player1) += o_board->holes.at(i);
+        }
+        if(o_board->stores.at(m_player1) > o_board->stores.at(m_player2)) {
+            return MankalaEngineWrappers::PLAYER_1;
+        }
+        else {
+            return MankalaEngineWrappers::PLAYER_2;
+        }
+    }
+    else if(decider == "player2") {
+        for(int i = pitCount;i < 2 * pitCount;i++) {
+            o_board->stores.at(m_player2) += o_board->holes.at(i);
+        }
+        if(o_board->stores.at(m_player1) > o_board->stores.at(m_player2)) {
+            return MankalaEngineWrappers::PLAYER_1;
+        }
+        else {
+            return MankalaEngineWrappers::PLAYER_2;
+        }
+    }
+    Q_EMIT boardChanged();
+    // return MankalaEngineWrappers::PLAYER_1;
+}
