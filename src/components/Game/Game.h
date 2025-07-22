@@ -29,12 +29,6 @@ public:
     Q_INVOKABLE void isGameOver(const QString& player);
     MankalaEngineWrappers::Player finishGame(const QString& decider);
 
-    MankalaEngineWrappers::Variant variant() const;
-    void setVariant(MankalaEngineWrappers::Variant variant);
-
-    QML_ELEMENT;
-    struct GameImpl;
-    GameImpl* _impl;
 Q_SIGNALS:
     void boardChanged();
     void gameOver(MankalaEngineWrappers::Player winner);

@@ -1,5 +1,5 @@
 #include "Game.h"
-#include <MankalaEngineWrappers.h>
+#include "MankalaEngineWrappers.h"
 #include <QObject>
 #include <QVariantList>
 #include <bohnenspielrules.h>
@@ -21,13 +21,20 @@ Game::Game()
 
 bool Game::isValidMove(int move)
 {
+    if (!o_board) return false;
     return o_board->holes.at(move) != 0;
 }
 
 QVariantList Game::getBoard() const {
     QVariantList padded = m_board;
-    padded.prepend(o_board->stores.at(m_player2));
-    padded.append(o_board->stores.at(m_player1));
+    if (o_board) {
+        padded.prepend(o_board->stores.at(m_player2));
+        padded.append(o_board->stores.at(m_player1));
+    } else {
+        // Return default board if o_board is not initialized
+        padded.prepend(QVariant(0));
+        padded.append(QVariant(0));
+    }
     // for(int i=0;i<12;i++)
     // {
     //     qDebug() << o_board.holes.at(i) << " ";

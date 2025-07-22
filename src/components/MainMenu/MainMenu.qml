@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import GameWindow
-import Game
 
 Rectangle {
     property int screenWidth: 0
@@ -60,7 +59,6 @@ Rectangle {
             onActivated: {
                     boardName = currentText
                     console.log("Board: ", boardName);
-                    game.setVariantType(boardName)
                 }
         }
 

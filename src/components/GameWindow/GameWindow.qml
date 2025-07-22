@@ -3,6 +3,7 @@ import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 import Mankala 1.0
+import Game 1.0
 
 Rectangle {
 	property int screenWidth: 0
@@ -13,6 +14,13 @@ Rectangle {
 	property int pitCount: boardName === "Oware" ? 4 :
 						   boardName === "Pallanguli" ? 7 :
 						   boardName === "Bohnenspiel" ? 6 : 6
+
+	Game {
+		id: game
+		Component.onCompleted: {
+			game.setVariantType(boardName)
+		}
+	}
 
 	Dialog {
 		id: gameOverDialog

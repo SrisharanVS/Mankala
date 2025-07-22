@@ -7,11 +7,10 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
-    Game game;
-    engine.rootContext()->setContextProperty("game", &game);
     qmlRegisterUncreatableMetaObject(MankalaEngineWrappers::staticMetaObject,
                                      "Mankala", 1, 0,
                                      "Enums", "Only enums");
+    qmlRegisterType<Game>("Game", 1, 0, "Game");
     engine.addImportPath(QString::fromStdString("%0/components").arg(QGuiApplication::applicationDirPath()));
     QObject::connect(
         &engine,

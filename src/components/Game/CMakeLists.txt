@@ -1,8 +1,4 @@
-qt_add_qml_module(
-    Game
-    URI Game
-    VERSION 1.0
-    SOURCES
+qt_add_library(Game STATIC
     Game.cpp
     Game.h
     MankalaEngineWrappers.h
