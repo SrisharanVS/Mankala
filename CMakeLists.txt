@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 project(MankalaNextGen VERSION 0.1 LANGUAGES CXX)
 
-set(MankalaEngine_DIR "/home/maestro/mankalaengine-android/lib/cmake/mankalaengine")
+set(MankalaEngine_DIR "/home/maestro/dev3-m-build/lib/cmake/mankalaengine")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)

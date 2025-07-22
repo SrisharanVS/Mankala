@@ -9,8 +9,11 @@ Q_NAMESPACE
 enum Player { PLAYER_1, PLAYER_2 };
 Q_ENUM_NS(Player)
 
-enum Opponent { RANDOM, MINIMAX, MTDF };
-Q_ENUM_NS(Opponent)
+enum AIOpponent { RANDOM, MINIMAX, MTDF };
+Q_ENUM_NS(AIOpponent)
+
+enum OpponentType { HUMAN, AI };
+Q_ENUM_NS(OpponentType)
 
 enum Variant { BOHNENSPIEL, OWARE, PALLANGULI };
 Q_ENUM_NS(Variant)

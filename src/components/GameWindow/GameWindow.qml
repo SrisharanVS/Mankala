@@ -14,11 +14,13 @@ Rectangle {
 	property int pitCount: boardName === "Oware" ? 4 :
 						   boardName === "Pallanguli" ? 7 :
 						   boardName === "Bohnenspiel" ? 6 : 6
+	property string opponent: ""
 
 	Game {
 		id: game
 		Component.onCompleted: {
 			game.setVariantType(boardName)
+			game.setOpponent(opponent)
 		}
 	}
 
@@ -114,10 +116,13 @@ Rectangle {
 
 							MouseArea {
 								anchors.fill: parent
+								enabled: true // Always enabled for player1
 								onClicked: {
 									game.player1Turn(index)
-									// game.isGameOver("player1")
-									// game.isGameOver("player2")
+									if (opponent === "ai") {
+										// For AI, immediately trigger player2Turn after player1Turn
+										game.player2Turn(-1) // -1: dummy, engine will select
+									}
 								}
 							}
 
@@ -153,10 +158,9 @@ Rectangle {
 
 							MouseArea {
 								anchors.fill: parent
+								enabled: opponent !== "ai"
 								onClicked: {
-									game.player2Turn(2 * pitCount - index - 1)
-									// game.isGameOver("player1")
-									// game.isGameOver("player2")
+									game.player2Turn(pitCount - index - 1)
 								}
 							}
 

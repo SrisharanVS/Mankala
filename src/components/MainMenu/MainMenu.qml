@@ -103,7 +103,8 @@ Rectangle {
                         console.log("Navigating to Play with Friend, board:", boardName)
                         window.stack.push("../GameWindow/GameWindow.qml", { boardName: boardName,
                                                            screenWidth: screenWidth,
-                                                           screenHeight: screenHeight
+                                                           screenHeight: screenHeight,
+                                                           opponent: "human"
                                        })
                     }
                 }
@@ -117,6 +118,18 @@ Rectangle {
                 Text {
                     text: "Play against AI"
                     anchors.centerIn: parent
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        console.log("Navigating to Play with Friend, board:", boardName)
+                        window.stack.push("../GameWindow/GameWindow.qml", { boardName: boardName,
+                                                           screenWidth: screenWidth,
+                                                           screenHeight: screenHeight,
+                                                           opponent: "ai"
+                                       })
+                    }
                 }
             }
         }

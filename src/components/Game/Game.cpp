@@ -14,7 +14,6 @@
 
 Game::Game()
     : QObject() {
-    m_board.fill(QVariant(6),12);
     m_player1 = MankalaEngine::player_1;
     m_player2 = MankalaEngine::player_2;
 }
@@ -57,10 +56,23 @@ void Game::setVariantType(const QString& variantName) {
         pitCount = 4;
         m_board.fill(QVariant(4),12);
     }
+    getBoard();
+    // Q_EMIT boardChanged();
     // else if(variantName == "Pallanguli") {
     //     o_board = std::make_unique<MankalaEngine::PallanguliBoard>();
     //     o_rules = std::make_unique<MankalaEngine::PallanguliRules>();
     // }
+    o_engine = std::make_unique<MankalaEngine::MankalaEngine>(MankalaEngine::miniMax);
+}
+
+void Game::setOpponent(const QString& opponent) {
+    if(opponent == "human") {
+        m_opponent = MankalaEngineWrappers::OpponentType::HUMAN;
+    }
+    else if(opponent == "ai") {
+        m_opponent = MankalaEngineWrappers::OpponentType::AI;
+    }
+    // No need to re-initialize engine here
 }
 
 void Game::player1Turn(int move) {
@@ -79,7 +91,22 @@ void Game::player1Turn(int move) {
 }
 
 void Game::player2Turn(int move) {
-    if(playerTurn == false && isValidMove(move))
+    if(playerTurn == false && m_opponent == MankalaEngineWrappers::OpponentType::AI)
+    {
+        // qDebug() << "AI Turn";
+        playerTurn = true;
+        if (o_engine && o_rules && o_board) {
+            o_engine->play(m_player2, *o_rules, *o_board);
+            for(int i=0;i<2*pitCount;i++)
+            {
+                // qDebug() << "AI Move: " << o_board->holes.at(i);
+                m_board[i] = o_board->holes.at(i);
+            }
+            Q_EMIT boardChanged();
+            isGameOver("player1");
+        }
+    }
+    else if(playerTurn == false && isValidMove(move) && m_opponent == MankalaEngineWrappers::OpponentType::HUMAN)
     {
         playerTurn = true;
         o_rules->move(move, m_player2, *o_board);
