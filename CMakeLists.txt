@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2025 Srisharan V S<srisharan.psgtech@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 cmake_minimum_required(VERSION 3.16)
 
 project(MankalaNextGen VERSION 0.1 LANGUAGES CXX)

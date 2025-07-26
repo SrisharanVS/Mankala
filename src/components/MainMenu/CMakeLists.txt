@@ -1,3 +1,9 @@
+/*
+    SPDX-FileCopyrightText: 2025 Srisharan V S<srisharan.psgtech@gmail.com>
+
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
 qt_add_qml_module(
     MainMenu
     URI MainMenu
