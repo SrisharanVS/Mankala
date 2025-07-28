@@ -10,7 +10,9 @@ set(MankalaEngine_DIR "/home/maestro/dev3-m-build/lib/cmake/mankalaengine")
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
-find_package(MankalaEngine REQUIRED)
+
+add_subdirectory(external/mankalaengine)
+# find_package(MankalaEngine REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -29,7 +31,7 @@ set_target_properties(MankalaNextGen PROPERTIES
 
 target_include_directories(MankalaNextGen
     PRIVATE
-        /home/maestro/mankalaengine-android-x86_64/include/mankalaengine
+	${CMAKE_CURRENT_SOURCE_DIR}/external/mankalaengine/include/mankalaengine
 )
 
 include(GNUInstallDirs)
