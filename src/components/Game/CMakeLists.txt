@@ -11,7 +11,7 @@ qt_add_library(Game STATIC
 target_link_libraries(
     Game
     PRIVATE
-    MankalaEngine::MankalaEngine
+    MankalaEngine
     Qt6::Core
     Qt6::Qml
     Qt6::Quick

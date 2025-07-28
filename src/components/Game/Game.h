@@ -19,7 +19,7 @@
 class Game : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList board READ getBoard NOTIFY boardChanged)
-public:
+  public:
     Game();
     QVariantList getBoard() const;
 
@@ -34,11 +34,11 @@ public:
     Q_INVOKABLE void isGameOver(const QString& player);
     MankalaEngineWrappers::Player finishGame(const QString& decider);
 
-Q_SIGNALS:
+  Q_SIGNALS:
     void boardChanged();
     void gameOver(MankalaEngineWrappers::Player winner);
 
-private:
+  private:
     QVariantList m_board;
     MankalaEngine::Player m_player1;
     MankalaEngine::Player m_player2;
@@ -48,7 +48,8 @@ private:
     std::unique_ptr<MankalaEngine::MankalaEngine> o_engine;
     MankalaEngineWrappers::Variant m_variant;
     MankalaEngineWrappers::OpponentType m_opponent;
-    MankalaEngineWrappers::AIOpponent m_aiOpponent = MankalaEngineWrappers::AIOpponent::MINIMAX;
+    MankalaEngineWrappers::AIOpponent m_aiOpponent =
+        MankalaEngineWrappers::AIOpponent::MINIMAX;
     int pitCount;
     bool playerTurn = true;
 };

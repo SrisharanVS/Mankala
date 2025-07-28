@@ -28,4 +28,3 @@ enum GameResult { WON, LOST, TIE };
 Q_ENUM_NS(GameResult)
 
 } // namespace MankalaEngineWrappers
-
