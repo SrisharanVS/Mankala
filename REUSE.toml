@@ -7,7 +7,7 @@ SPDX-PackageName = "mankalanextgen"
 SPDX-PackageDownloadLocation = "https://invent.kde.org/srisharanvs/mankalanextgen"
 
 [[annotations]]
-path = [".clang-format", ".clang-tidy", "INSTALL.md", "README.md"]
+path = [".clang-format", ".clang-tidy", "INSTALL.md", "README.md", "SETUP.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "None"
 SPDX-License-Identifier = "CC0-1.0"
