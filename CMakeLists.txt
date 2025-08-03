@@ -6,13 +6,17 @@ cmake_minimum_required(VERSION 3.16)
 
 project(MankalaNextGen VERSION 0.1 LANGUAGES CXX)
 
-set(MankalaEngine_DIR "/home/maestro/dev3-m-build/lib/cmake/mankalaengine")
+if(ANDROID)
+    set(MankalaEngine_DIR "./android-build/lib/cmake/mankalaengine")
+else()
+    set(MankalaEngine_DIR "./desktop-build/lib/cmake/mankalaengine")
+endif()
+
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
 
-add_subdirectory(external/mankalaengine)
-# find_package(MankalaEngine REQUIRED)
+find_package(MankalaEngine REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
