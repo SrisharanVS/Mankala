@@ -1,3 +1,9 @@
+#!/bin/bash
+
+# SPDX-FileCopyrightText: 2025 Srisharan V S<srisharan.psgtech@gmail.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 mkdir -p desktop-build && cd desktop-build
 
 cmake ../external/mankalaengine \
