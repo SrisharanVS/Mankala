@@ -110,12 +110,22 @@ Rectangle {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
-                        console.log("Navigating to Play with Friend, board:", boardName)
-                        window.stack.push("../GameWindow/GameWindow.qml", { boardName: boardName,
-                                                           screenWidth: screenWidth,
-                                                           screenHeight: screenHeight,
-                                                           opponent: "human"
-                                       })
+                        if(screenHeight > screenWidth) {
+                            console.log("Navigating to Play with Friend, board:", boardName)
+                            window.stack.push("../GameWindow/GameWindowLandscape.qml", { boardName: boardName,
+                                                               screenWidth: screenWidth,
+                                                               screenHeight: screenHeight,
+                                                               opponent: "human"
+                                           })
+                        }
+                        else {
+                            console.log("Navigating to Play with Friend, board:", boardName)
+                            window.stack.push("../GameWindow/GameWindowPortrait.qml", { boardName: boardName,
+                                                               screenWidth: screenWidth,
+                                                               screenHeight: screenHeight,
+                                                               opponent: "human"
+                                           })
+                        }
                     }
                 }
             }
@@ -134,12 +144,22 @@ Rectangle {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
-                        console.log("Navigating to Play with Friend, board:", boardName)
-                        window.stack.push("../GameWindow/GameWindow.qml", { boardName: boardName,
-                                                           screenWidth: screenWidth,
-                                                           screenHeight: screenHeight,
-                                                           opponent: "ai"
-                                       })
+                        if(screenHeight > screenWidth) {
+                            console.log("Navigating to Play with Friend, board:", boardName)
+                            window.stack.push("../GameWindow/GameWindowLandscape.qml", { boardName: boardName,
+                                                               screenWidth: screenWidth,
+                                                               screenHeight: screenHeight,
+                                                               opponent: "ai"
+                                           })
+                        }
+                        else {
+                            console.log("Navigating to Play with Friend, board:", boardName)
+                            window.stack.push("../GameWindow/GameWindowPortrait.qml", { boardName: boardName,
+                                                               screenWidth: screenWidth,
+                                                               screenHeight: screenHeight,
+                                                               opponent: "ai"
+                                           })
+                        }
                     }
                 }
             }

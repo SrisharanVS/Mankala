@@ -7,7 +7,6 @@
 import QtQuick
 import QtQuick.Controls
 import MainMenu
-import GameWindow
 
 ApplicationWindow {
     id: window
