@@ -60,8 +60,8 @@ void Game::setVariantType(const QString& variantName) {
         pitCount = 4;
         m_board.fill(QVariant(4), 12);
     }
-    getBoard();
-    // Q_EMIT boardChanged();
+    // getBoard();
+    Q_EMIT boardChanged();
     // else if(variantName == "Pallanguli") {
     //     o_board = std::make_unique<MankalaEngine::PallanguliBoard>();
     //     o_rules = std::make_unique<MankalaEngine::PallanguliRules>();

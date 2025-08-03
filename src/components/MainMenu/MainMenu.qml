@@ -18,12 +18,14 @@ Rectangle {
     width: screenWidth
     height: screenHeight
     anchors.fill: parent
+    color: "#eab676"
+    anchors.margins: 20
 
-    Rectangle {
-        id: bg
-        anchors.fill: parent
-        color: "#eab676"
-    }
+    // Rectangle {
+    //     id: bg
+    //     anchors.fill: parent
+    //     color: "#eab676"
+    // }
 
     Rectangle {
         id: title
@@ -39,64 +41,66 @@ Rectangle {
         }
     }
 
-    Column {
-        id: boardSelection
-        width: parent.width
-        spacing: 10
+    Rectangle {
+        id: boardSelectionSection
         anchors.top: title.bottom
-        anchors.topMargin: 20
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        Text {
-            text: "Select Board"
-            font.pixelSize: 20
-            horizontalAlignment: Text.AlignHCenter
-            anchors.horizontalCenter: parent.horizontalCenter
-        }
-
-
-
-        ComboBox {
-            id: boardSelector
-            model: ["Bohnenspiel", "Oware", "Pallanguli"]
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width * 0.5
-            font.pixelSize: 16
-            onActivated: {
-                    boardName = currentText
-                    console.log("Board: ", boardName);
-                }
-        }
-
-        Text {
-            text: "Select Board and Hit Play"
-            font.pixelSize: 16
-            color: "black"
-            horizontalAlignment: Text.AlignHCenter
-            anchors.horizontalCenter: parent.horizontalCenter
-        }
-    }
-
-    Rectangle {
-        width: parent.width
-        height: parent.height * 0.1
-        anchors.bottom: parent.bottom
+        width: homepage.width
+        height: (homepage.height * 0.9)/2
         color: "transparent"
+
+        Column {
+            id: boardSelection
+            width: parent.width
+            spacing: 10
+            anchors.top: title.bottom
+            anchors.topMargin: 20
+            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+
+            Text {
+                text: "Select Board"
+                font.pixelSize: 20
+                horizontalAlignment: Text.AlignHCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            ComboBox {
+                id: boardSelector
+                model: ["Bohnenspiel", "Oware", "Pallanguli"]
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width * 0.5
+                font.pixelSize: 16
+                onActivated: {
+                        boardName = currentText
+                        console.log("Board: ", boardName);
+                    }
+            }
+
+            Text {
+                text: "Select Board and Hit Play"
+                font.pixelSize: 16
+                color: "black"
+                horizontalAlignment: Text.AlignHCenter
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+        }
     }
 
     Rectangle {
-        width: 2 * parent.width * 0.4 + 10
-        height: parent.width * 0.4
-        anchors.centerIn: parent
+        id: opponentSelectionSection
+        anchors.top: boardSelectionSection.bottom
+        width: homepage.width
+        height: (homepage.height * 0.9)/2
         color: "transparent"
 
         Row {
             spacing: 10
 
             Rectangle {
-                width: parent.parent.height
-                height: width
+                width: (parent.parent.width - 10) / 2
+                height: parent.parent.height / 2
                 color: "yellow"
+                radius: 20
 
                 Text {
                     text: "Play against Friend"
@@ -117,9 +121,10 @@ Rectangle {
             }
 
             Rectangle {
-                width: parent.parent.height
-                height: width
+                width: (parent.parent.width - 10) / 2
+                height: parent.parent.height / 2
                 color: "yellow"
+                radius: 20
 
                 Text {
                     text: "Play against AI"
@@ -139,5 +144,6 @@ Rectangle {
                 }
             }
         }
+
     }
 }

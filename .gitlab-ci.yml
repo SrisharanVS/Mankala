@@ -41,4 +41,3 @@ include:
       - /gitlab-templates/cppcheck.yml
       - /gitlab-templates/reuse-lint.yml
       - /gitlab-templates/yaml-lint.yml
-
