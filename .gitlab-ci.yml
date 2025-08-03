@@ -20,8 +20,23 @@ build-desktop:
   tags:
     - linux
   script:
-    - chmod +x setupm-desktop.sh
-    - ./setupm-desktop.sh
+    - chmod +x setup-m-desktop.sh
+    - ./setup-m-desktop.sh
   artifacts:
     paths:
       - desktop-build/
+
+suse_tumbleweed_qt69:
+  needs: [build-desktop]
+
+android_qt69:
+  needs: [build-desktop]
+
+freebsd14_qt69:
+  needs: [build-desktop]
+
+windows_qt68:
+  needs: [build-desktop]
+
+alpine_qt68:
+  needs: [build-desktop]
