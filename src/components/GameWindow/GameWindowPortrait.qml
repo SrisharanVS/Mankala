@@ -17,7 +17,7 @@ Rectangle {
 	property string boardName: ""
 	width: screenWidth
 	height: screenHeight
-	property int pitCount: boardName === "Oware" ? 4 :
+	property int pitCount: boardName === "Oware" ? 6:
 						   boardName === "Pallanguli" ? 7 :
 						   boardName === "Bohnenspiel" ? 6 : 6
 	property string opponent: ""
@@ -34,6 +34,7 @@ Rectangle {
 		id: gameOverDialog
 		// title: "Game Over"
 		// modality: Qt.ApplicationModal
+		anchors.centerIn: parent
 		standardButtons: Dialog.Ok
 		visible: false
 
@@ -94,150 +95,165 @@ Rectangle {
 
 		id: board
 		width: parent.width * 0.95
-		height: parent.height * 0.2
-		color: "green"
+		height: parent.height * 0.5
+		color: "#a1561a"
 		anchors.centerIn: parent
 		radius: 20
 
-		Row {
-			anchors.fill: parent
-			anchors.top: parent.top
-			anchors.topMargin: (board.height - (2 * board.width * 0.12 * 0.8) - pitsCol.spacing)/2
-			anchors.bottomMargin: (board.height - (2 * board.width * 0.12 * 0.8) - pitsCol.spacing)/2
+		Rectangle {
+			id: leftStore
+			anchors.left: parent.left
+			width: parent.width * 0.1
+			height: parent.height
+			color: "transparent"
 
 			Rectangle {
-				id: leftStore
-				width: (board.width - (6 * board.width * 0.12 * 0.8) - (5 * pitsUp.spacing))/2
-				height: parent.height
-				color: "blue"
+				width: parent.width * 0.8
+				height: parent.height * 0.5
+				anchors.centerIn: parent
+				color: "brown"
+				radius: 20
 
-				Rectangle {
-					width: board.width * 0.8 * 0.12
-					height: width * 2
-					radius: width/2
-					color: "red"
+				Text {
+					color: "black"
+					text: game.board[13]
+					font.pixelSize: 24
 					anchors.centerIn: parent
-
-					Text {
-						color: "black"
-						font.pixelSize: 24
-						text: game.board[0]
-						anchors.centerIn: parent
-					}
 				}
 			}
+		}
+
+		Rectangle {
+			id: pits
+			width: parent.width * 0.8
+			height: parent.height
+			anchors.left: leftStore.right
+			anchors.right: rightStore.left
+			color: "transparent"
 
 			Rectangle {
-				id: pits
-				width: pitsCol.implicitWidth
-				height: pitsCol.implicitHeight
-				color: "white"
-				Column {
-					id:pitsCol
-					// anchors.fill: parent
-					spacing: 10
+				id:pitsPlayer2
+				height: parent.height / 2
+				width: parent.width
+				anchors.top: parent.top
+				color: "transparent"
 
-					Row {
-						id: pitsUp
-						// layoutDirection: Qt.RightToLeft
-						// Layout.fillWidth: true
-						spacing: 10
-						// anchors.horizontalCenter: parent.horizontalCenter
+				Rectangle {
+					id: blank1
+					width: parent.width
+					height: parent.height * 0.25
+					color: "transparent"
+				}
 
-						Repeater {
-							model: 6
+				Row {
+					anchors.top: blank1.bottom
+					spacing: (parent.width - (pitCount * parent.height * 0.5)) / (pitCount - 1)
 
-							Rectangle {
+					Repeater {
+						model: pitCount
 
-								id: holeUp
-								width: board.width * 0.12 * 0.8
-								height: width
-								radius: width/2
-								color: "red"
-								// border.color: "black"
-								// border.width: width * 0.1
-								MouseArea {
-									anchors.fill: parent
-									enabled: opponent !== "ai"
-									onClicked: {
-										game.player2Turn(pitCount - index - 1)
-									}
-								}
+						Rectangle {
+							width: height
+							height: parent.parent.height * 0.5
+							radius: width / 2
+							color: "brown"
 
-								Text {
-									color: "black"
-									font.pixelSize: 24
-									text: game.board[2 * pitCount - index - 1 + 1]
-									anchors.centerIn: parent
+							MouseArea {
+								anchors.fill: parent
+								enabled: opponent !== "ai"
+								onClicked: {
+									game.player2Turn(2 * pitCount - index - 1)
 								}
 							}
-						}
-					}
 
-					Row {
-						id: pitsDown
-						layoutDirection: Qt.LeftToRight
-						// Layout.fillWidth: true
-						spacing: 10
-						// anchors.horizontalCenter: parent.horizontalCenter
-
-						Repeater {
-							model: 6
-
-							Rectangle {
-								id: holeDown
-								width: board.width * 0.12 * 0.8
-								height: width
-								radius: width/2
-								color: "red"
-								// border.color: "black"
-								// border.width: width * 0.1
-
-								MouseArea {
-									anchors.fill: parent
-									onClicked: {
-										game.player1Turn(index)
-										if (opponent === "ai") {
-											// For AI, immediately trigger player2Turn after player1Turn
-											game.player2Turn(-1) // -1: dummy, engine will select
-										}
-									}
-								}
-
-								Text {
-									color: "black"
-									font.pixelSize: 24
-									text: game.board[index + 1]
-									anchors.centerIn: parent
-								}
+							Text {
+								color: "black"
+								font.pixelSize: 24
+								// text: pitCount
+								text: game.board[2 * pitCount - index]
+								anchors.centerIn: parent
 							}
+
 						}
 					}
 				}
 			}
 
 			Rectangle {
-				id: rightStore
-				width: (board.width - (6 * board.width * 0.12 * 0.8) - (5 * pitsDown.spacing))/2
-				height: parent.height
-				color: "blue"
+				id: pitsPlayer1
+				height: parent.height / 2
+				width: parent.width
+				anchors.bottom: parent.bottom
+				color: "transparent"
 
 				Rectangle {
-					width: board.width * 0.8 * 0.12
-					height: width * 2
-					radius: width/2
-					color: "red"
-					anchors.centerIn: parent
-					Text {
-						color: "black"
-						font.pixelSize: 24
-						text: game.board[13]
-						anchors.centerIn: parent
+					id: blank2
+					width: parent.width
+					height: parent.height * 0.25
+					color: "transparent"
+				}
+
+				Row {
+					anchors.top: blank2.bottom
+					spacing: (parent.width - (pitCount * parent.height * 0.5)) / (pitCount - 1)
+
+					Repeater {
+						model: pitCount
+
+						Rectangle {
+							width: height
+							height: parent.parent.height * 0.5
+							radius: width / 2
+							color: "brown"
+
+							MouseArea {
+								anchors.fill: parent
+								enabled: true // Always enabled for player1
+								onClicked: {
+									game.player1Turn(index)
+									if (opponent === "ai") {
+										// For AI, immediately trigger player2Turn after player1Turn
+										game.player2Turn(-1) // -1: dummy, engine will select
+									}
+								}
+							}
+
+							Text {
+								color: "black"
+								font.pixelSize: 24
+								// text: pitCount
+								text: game.board[index + 1]
+								anchors.centerIn: parent
+							}
+
+						}
 					}
 				}
 			}
 		}
+
+		Rectangle {
+			id: rightStore
+			anchors.right: parent.right
+			width: parent.width * 0.1
+			height: parent.height
+			color: "transparent"
+
+			Rectangle {
+				width: parent.width * 0.8
+				height: parent.height * 0.5
+				anchors.centerIn: parent
+				color: "brown"
+				radius: 20
+
+				Text {
+					color: "black"
+					text: game.board[0]
+					font.pixelSize: 24
+					anchors.centerIn: parent
+				}
+			}
+		}
+
 	}
 }
-
-

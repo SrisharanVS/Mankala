@@ -17,7 +17,7 @@ Rectangle {
 	property string boardName: ""
 	width: screenWidth
 	height: screenHeight
-	property int pitCount: boardName === "Oware" ? 4 :
+	property int pitCount: boardName === "Oware" ? 6 :
 						   boardName === "Pallanguli" ? 7 :
 						   boardName === "Bohnenspiel" ? 6 : 6
 	property string opponent: ""
@@ -64,12 +64,31 @@ Rectangle {
 	}
 
 	Rectangle {
-		anchors.topMargin: parent.height * 0.05
-		anchors.bottomMargin: parent.height * 0.05
-		anchors.leftMargin: parent.width * 0.05
-		anchors.rightMargin: parent.width * 0.30
-		anchors.fill: parent
-		color: "green"
+		id: blank1
+		height: parent.height * 0.05
+		width: parent.width
+	}
+
+	Rectangle {
+		id: blank2
+		width: parent.width * 0.05
+		height: parent.height
+		anchors.top: blank1.bottom
+		anchors.left: parent.left
+	}
+
+	Rectangle {
+		// anchors.topMargin: parent.height * 0.05
+		// anchors.bottomMargin: parent.height * 0.02
+		// anchors.leftMargin: parent.width * 0.05
+		// anchors.rightMargin: parent.width * 0.02
+		anchors.top: blank1.bottom
+		anchors.left:  blank2.right
+		width: parent.width * 0.75
+		height: parent.height * 0.85
+		radius: 20
+		// anchors.fill: parent
+		color: "#a1561a"
 
 		Column {
 			id: board
@@ -78,13 +97,13 @@ Rectangle {
 			Rectangle {
 				width: parent.width
 				height: parent.height * 0.1
-				color: "yellow"
+				color: "transparent"
 
 				Rectangle {
-					width: parent.width * 0.8
-					height: parent.height
+					width: parent.width * 0.5
+					height: parent.height * 0.8
 					anchors.centerIn: parent
-					color: "gray"
+					color: "brown"
 					radius: 20
 
 					Text {
@@ -187,13 +206,13 @@ Rectangle {
 				// Layout.alignment: Qt.AlignHCenter
 				width: parent.width
 				height: parent.height * 0.1
-				color: "yellow"
+				color: "transparent"
 
 				Rectangle {
-					width: parent.width * 0.8
-					height: parent.height
+					width: parent.width * 0.5
+					height: parent.height * 0.8
 					anchors.centerIn: parent
-					color: "gray"
+					color: "brown"
 					radius: 20
 
 					Text {
@@ -220,7 +239,7 @@ Rectangle {
 		Text {
 			text: "Back"
 			anchors.centerIn: parent
-			rotation: -90
+			rotation: 90
 			font.pixelSize: 16
 			transformOrigin: Item.Center
 		}

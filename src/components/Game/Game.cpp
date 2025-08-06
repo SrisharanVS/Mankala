@@ -24,8 +24,11 @@ Game::Game() : QObject() {
 }
 
 bool Game::isValidMove(int move) {
-    if (!o_board)
-        return false;
+    // if (!o_board)
+    //     return false;
+
+    qDebug() << "CHECKING VALIDITY OF MOVE:" << move;
+    qDebug() << "NO OF COUNTERS:" << o_board->holes.at(move);
     return o_board->holes.at(move) != 0;
 }
 
@@ -53,12 +56,14 @@ void Game::setVariantType(const QString& variantName) {
         m_variant = MankalaEngineWrappers::BOHNENSPIEL;
         pitCount = 6;
         m_board.fill(QVariant(6), 12);
+        playerTurn = true;
     } else if (variantName == "Oware") {
         o_board = std::make_unique<MankalaEngine::OwareBoard>();
         o_rules = std::make_unique<MankalaEngine::OwareRules>();
         m_variant = MankalaEngineWrappers::OWARE;
         pitCount = 4;
         m_board.fill(QVariant(4), 12);
+        playerTurn = true;
     }
     // getBoard();
     Q_EMIT boardChanged();
@@ -93,23 +98,21 @@ void Game::player1Turn(int move) {
 }
 
 void Game::player2Turn(int move) {
-    if (playerTurn == false &&
-        m_opponent == MankalaEngineWrappers::OpponentType::AI) {
-        // qDebug() << "AI Turn";
-        playerTurn = true;
+    qDebug() << "THE MOVE:" << move;
+    if (playerTurn == false && m_opponent == MankalaEngineWrappers::OpponentType::AI) {
         if (o_engine && o_rules && o_board) {
             o_engine->play(m_player2, *o_rules, *o_board);
             for (int i = 0; i < 2 * pitCount; i++) {
                 // qDebug() << "AI Move: " << o_board->holes.at(i);
                 m_board[i] = o_board->holes.at(i);
             }
+            playerTurn = true;
             Q_EMIT boardChanged();
             isGameOver("player1");
         }
-    } else if (playerTurn == false && isValidMove(move) &&
-               m_opponent == MankalaEngineWrappers::OpponentType::HUMAN) {
+    } else if (playerTurn == false && isValidMove(move) && m_opponent == MankalaEngineWrappers::OpponentType::HUMAN) {
         playerTurn = true;
-        o_rules->move(move, m_player2, *o_board);
+        o_rules->move(move - pitCount, m_player2, *o_board);
 
         for (int i = 0; i < 2 * pitCount; i++) {
             m_board[i] = o_board->holes.at(i);
