@@ -16,8 +16,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
 
-add_subdirectory(external/mankalaengine)
-
 find_package(MankalaEngine REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.8)
@@ -37,7 +35,7 @@ set_target_properties(MankalaNextGen PROPERTIES
 
 target_include_directories(MankalaNextGen
     PRIVATE
-	${CMAKE_CURRENT_SOURCE_DIR}/external/mankalaengine/include/mankalaengine
+        ${CMAKE_CURRENT_SOURCE_DIR}/external/mankalaengine/include/mankalaengine
 )
 
 include(GNUInstallDirs)
@@ -46,4 +44,3 @@ install(TARGETS MankalaNextGen
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
-

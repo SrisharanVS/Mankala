@@ -42,6 +42,45 @@ Rectangle {
     }
 
     Rectangle {
+        id: rulesButton
+        width: 80
+        height: 40
+        anchors.top: parent.top
+        anchors.topMargin: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        color: "#a1561a"
+        radius: 8
+
+        Text {
+            text: "Rules"
+            color: "white"
+            font.pixelSize: 16
+            font.bold: true
+            anchors.centerIn: parent
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                rulesLoader.active = true
+                rulesLoader.item.visible = true
+            }
+            cursorShape: Qt.PointingHandCursor
+        }
+    }
+
+    Loader {
+        id: rulesLoader
+        anchors.fill: parent
+        active: false
+        z: 1000
+        sourceComponent: RulesPopup {
+            boardName: boardName
+        }
+    }
+
+    Rectangle {
         id: boardSelectionSection
         anchors.top: title.bottom
         width: homepage.width

@@ -8,6 +8,7 @@ qt_add_qml_module(
     URI MainMenu
     QML_FILES
     MainMenu.qml
+    RulesPopup.qml
 )
 
 target_link_libraries(
