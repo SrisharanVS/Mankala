@@ -7,8 +7,14 @@ qt_add_qml_module(
     MainMenu
     URI MainMenu
     QML_FILES
-    MainMenu.qml
-    RulesPopup.qml
+        MainMenu.qml
+        RulesPopup.qml
+	ProfilePopup.qml
+    SOURCES
+        EstablishXMPP.cpp
+        EstablishXMPP.h
+        SettingsManager.cpp
+        SettingsManager.h
 )
 
 target_link_libraries(
@@ -16,5 +22,6 @@ target_link_libraries(
     PRIVATE
     Game
     GameWindow
+    QXmpp::QXmpp
 )
 

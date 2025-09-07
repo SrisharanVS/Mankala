@@ -6,6 +6,8 @@ cmake_minimum_required(VERSION 3.16)
 
 project(MankalaNextGen VERSION 0.1 LANGUAGES CXX)
 
+list(APPEND CMAKE_PREFIX_PATH "/usr/lib64/cmake")
+
 if(ANDROID)
     set(MankalaEngine_DIR "./android-build/lib/cmake/mankalaengine")
 else()
@@ -18,8 +20,9 @@ find_package(Qt6 REQUIRED COMPONENTS Quick)
 
 find_package(MankalaEngine REQUIRED)
 
-qt_standard_project_setup(REQUIRES 6.8)
+find_package(QXmppQt6 REQUIRED)
 
+qt_standard_project_setup(REQUIRES 6.8)
 
 add_subdirectory(src)
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -33,9 +36,20 @@ set_target_properties(MankalaNextGen PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
+qt_add_resources(MankalaNextGen
+    PREFIX "/"
+    FILES images/logo.jpeg
+)
+
+
 target_include_directories(MankalaNextGen
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/external/mankalaengine/include/mankalaengine
+)
+
+target_link_libraries(MankalaNextGen
+    PRIVATE
+        QXmpp::QXmpp
 )
 
 include(GNUInstallDirs)

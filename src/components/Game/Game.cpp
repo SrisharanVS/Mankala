@@ -103,7 +103,7 @@ void Game::player2Turn(int move) {
         if (o_engine && o_rules && o_board) {
             o_engine->play(m_player2, *o_rules, *o_board);
             for (int i = 0; i < 2 * pitCount; i++) {
-                // qDebug() << "AI Move: " << o_board->holes.at(i);
+                qDebug() << "AI Move: " << o_board->holes.at(i);
                 m_board[i] = o_board->holes.at(i);
             }
             playerTurn = true;

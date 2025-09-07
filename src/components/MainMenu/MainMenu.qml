@@ -1,5 +1,5 @@
 /*
-    SPDX-FileCopyrightText: 2025 Srisharan V S<srisharan.psgtech@gmail.com>
+    SPDX-FileCopyrightText: 2025 Srisharan V S <srisharan.psgtech@gmail.com>
 
     SPDX-License-Identifier: GPL-3.0-or-later
 */
@@ -8,6 +8,8 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import GameWindow
+import Settings 1.0
+import XMPP 1.0
 
 Rectangle {
     property int screenWidth: 0
@@ -21,10 +23,60 @@ Rectangle {
     color: "#eab676"
     anchors.margins: 20
 
-    // Rectangle {
-    //     id: bg
-    //     anchors.fill: parent
-    //     color: "#eab676"
+    SettingsManager {
+        id: settings
+    }
+
+    XMPP {
+        id:xmpp
+        onLoginSucceeded: (location) => {
+            if(location === "fromProfile")
+            {
+                successPopup.open()
+            }
+        }
+        onLoginFailed: (reason) => {
+            failPopup.text = "Login failed: " + reason
+            failPopup.open()
+        }
+    }
+
+    Popup {
+           id: successPopup
+           modal: true
+           focus: true
+           x: (parent.width - width) / 2
+           y: (parent.height - height) / 2
+           contentItem: Label {
+               text: "Login successful!"
+               padding: 10
+           }
+       }
+
+   Popup {
+       id: failPopup
+       property alias text: failLabel.text
+       modal: true
+       focus: true
+       x: (parent.width - width) / 2
+       y: (parent.height - height) / 2
+       contentItem: Label {
+           id: failLabel
+           text: "Login failed"
+           padding: 10
+       }
+   }
+
+    // Component.onCompleted: {
+    //     var username = settings.getUsername()
+    //     var password = settings.getPassword()
+
+    //     if (username === "" || password === "") {
+    //         loginPopup.open()
+    //     } else {
+    //         console.log("Loaded credentials:", username, password)
+    //         // xmpp.establishConnection();
+    //     }
     // }
 
     Rectangle {
@@ -81,6 +133,44 @@ Rectangle {
     }
 
     Rectangle {
+        id: profileButton
+        width: 80
+        height: 40
+        anchors.top: parent.top
+        anchors.topMargin: 20
+        anchors.right: parent.right
+        anchors.rightMargin: 20
+        color: "#a1561a"
+        radius: 8
+
+        Text {
+            text: "Profile"
+            color: "white"
+            font.pixelSize: 16
+            font.bold: true
+            anchors.centerIn: parent
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                profileLoader.active = true
+                profileLoader.item.visible = true
+            }
+            cursorShape: Qt.PointingHandCursor
+        }
+    }
+
+    Loader {
+        id: profileLoader
+        anchors.fill: parent
+        active: false
+        z: 1000
+        sourceComponent: ProfilePopup {
+        }
+    }
+
+    Rectangle {
         id: boardSelectionSection
         anchors.top: title.bottom
         width: homepage.width
@@ -110,9 +200,9 @@ Rectangle {
                 width: parent.width * 0.5
                 font.pixelSize: 16
                 onActivated: {
-                        boardName = currentText
-                        console.log("Board: ", boardName);
-                    }
+                    boardName = currentText
+                    console.log("Board: ", boardName)
+                }
             }
 
             Text {
@@ -150,20 +240,19 @@ Rectangle {
                     anchors.fill: parent
                     onClicked: {
                         if(screenHeight > screenWidth) {
-                            console.log("Navigating to Play with Friend, board:", boardName)
-                            window.stack.push("../GameWindow/GameWindowLandscape.qml", { boardName: boardName,
-                                                               screenWidth: screenWidth,
-                                                               screenHeight: screenHeight,
-                                                               opponent: "human"
-                                           })
-                        }
-                        else {
-                            console.log("Navigating to Play with Friend, board:", boardName)
-                            window.stack.push("../GameWindow/GameWindowPortrait.qml", { boardName: boardName,
-                                                               screenWidth: screenWidth,
-                                                               screenHeight: screenHeight,
-                                                               opponent: "human"
-                                           })
+                            window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+                                boardName: boardName,
+                                screenWidth: screenWidth,
+                                screenHeight: screenHeight,
+                                opponent: "human"
+                            })
+                        } else {
+                            window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+                                boardName: boardName,
+                                screenWidth: screenWidth,
+                                screenHeight: screenHeight,
+                                opponent: "human"
+                            })
                         }
                     }
                 }
@@ -184,25 +273,23 @@ Rectangle {
                     anchors.fill: parent
                     onClicked: {
                         if(screenHeight > screenWidth) {
-                            console.log("Navigating to Play with Friend, board:", boardName)
-                            window.stack.push("../GameWindow/GameWindowLandscape.qml", { boardName: boardName,
-                                                               screenWidth: screenWidth,
-                                                               screenHeight: screenHeight,
-                                                               opponent: "ai"
-                                           })
-                        }
-                        else {
-                            console.log("Navigating to Play with Friend, board:", boardName)
-                            window.stack.push("../GameWindow/GameWindowPortrait.qml", { boardName: boardName,
-                                                               screenWidth: screenWidth,
-                                                               screenHeight: screenHeight,
-                                                               opponent: "ai"
-                                           })
+                            window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+                                boardName: boardName,
+                                screenWidth: screenWidth,
+                                screenHeight: screenHeight,
+                                opponent: "ai"
+                            })
+                        } else {
+                            window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+                                boardName: boardName,
+                                screenWidth: screenWidth,
+                                screenHeight: screenHeight,
+                                opponent: "ai"
+                            })
                         }
                     }
                 }
             }
         }
-
     }
 }
