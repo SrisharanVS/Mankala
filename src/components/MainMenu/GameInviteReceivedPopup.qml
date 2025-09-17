@@ -1,0 +1,187 @@
+/*
+    SPDX-FileCopyrightText: 2025 Srisharan V S<srisharan.psgtech@gmail.com>
+
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+import QtQuick
+import QtQuick.Controls 2.15
+import QtQuick.Layouts
+import Settings 1.0
+
+Rectangle {
+    id: gameInviteReceivedPopup
+    anchors.fill: parent
+    color: "#80000000"
+
+    SettingsManager {
+        id: settings
+    }
+
+    MouseArea {
+        id: backgroundMouseArea
+        anchors.fill: parent
+        onClicked: {
+            profilePopup.visible = false
+            profilePopup.parent.active = false
+        }
+    }
+
+    Rectangle {
+        id: popupContent
+        width: parent.width * 0.9
+        height: parent.height * 0.8
+        anchors.centerIn: parent
+        color: "#eab676"
+        radius: 20
+        border.color: "#a1561a"
+        border.width: 3
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                // Do nothing
+            }
+        }
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 20
+            spacing: 20
+
+            Rectangle {
+                id: header
+                width: parent.width
+                height: parent.height * 0.1
+                color: "transparent"
+
+                Text {
+                    text: "Play through XMPP"
+                    font.pixelSize: 24
+                    font.bold: true
+                    anchors.centerIn: parent
+                }
+
+                Item {
+                    width: 40
+                    height: 40
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Rectangle {
+                        width: 40
+                        height: 40
+                        radius: 20
+                        color: "#a1561a"
+
+                        Text {
+                            text: "✕"
+                            color: "white"
+                            font.pixelSize: 20
+                            font.bold: true
+                            anchors.centerIn: parent
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                gameInviteReceivedPopup.visible = false
+                                gameInviteReceivedPopup.parent.active = false
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                anchors.top: header.bottom
+                width: parent.width
+                height: parent.height * 0.1
+                color: "transparent"
+                Text {
+                    text: "You are Player: " + gameInviteReceivedPopup.player
+                    font.pixelSize: 24
+                    font.bold: true
+                    color: "#1B5E20"
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+
+            Rectangle {
+                width:  parent.width
+                height: parent.height * 0.9
+                anchors.top: header.bottom
+                color: "transparent"
+
+                Column {
+                    spacing: 10
+                    anchors.centerIn: parent
+
+                    Rectangle {
+                        width: username.implicitWidth
+                        height: username.implicitHeight
+                        color: "transparent"
+                        // anchors.centerIn: parent
+
+                        Row {
+                            spacing: 10
+                            anchors.centerIn: parent
+
+                            Text {
+                                id: usernameLabel
+                                text: "XMPP USERNAME: "
+                                width: implicitWidth
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            TextField {
+                                id: username
+                                width: header.width * 0.25
+                                placeholderText: qsTr("username@jabber.org")
+                                placeholderTextColor: "grey"
+                            }
+                        }
+                    }
+
+                    // Rectangle {
+                    //     width: passwd.implicitWidth
+                    //     height: passwd.implicitHeight
+                    //     color: "transparent"
+
+                    //     Row {
+                    //         spacing: 10
+                    //         anchors.centerIn: parent
+
+                    //         Text {
+                    //             id: passwdLabel
+                    //             text: "Play as: "
+                    //             width: implicitWidth
+                    //             verticalAlignment: Text.AlignVCenter
+                    //         }
+
+                    //         ComboBox {
+                    //             id: playerSelector
+                    //             model: ["Player 1", "Player 2"]
+                    //             anchors.horizontalCenter: parent.horizontalCenter
+                    //             width: parent.width * 0.5
+                    //             font.pixelSize: 16
+                    //             onActivated: {
+                    //                 boardName = currentText
+                    //                 console.log("Board: ", boardName)
+                    //             }
+                    //         }
+                    //     }
+                    // }
+
+                    Button {
+                        text: "Accept"
+                        onClicked: {
+                            console.log("INSIDE INVITE ACCEPT ONCLICK HANDELR")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+

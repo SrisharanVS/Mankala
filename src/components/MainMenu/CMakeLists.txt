@@ -10,6 +10,8 @@ qt_add_qml_module(
         MainMenu.qml
         RulesPopup.qml
 	ProfilePopup.qml
+        GameInvitePopup.qml
+        GameInviteReceivedPopup.qml
     SOURCES
         EstablishXMPP.cpp
         EstablishXMPP.h

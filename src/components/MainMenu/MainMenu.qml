@@ -29,6 +29,10 @@ Rectangle {
 
     XMPP {
         id:xmpp
+        Component.onCompleted: {
+            xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
+        }
+
         onLoginSucceeded: (location) => {
             if(location === "fromProfile")
             {
@@ -39,7 +43,27 @@ Rectangle {
             failPopup.text = "Login failed: " + reason
             failPopup.open()
         }
+        onGameInviteSent: () => {
+            inviteSuccessPopup.open()
+        }
+        onGameInviteReceived: (msg, gameId, player) => {
+                                  gameInviteReceivedLoader.active = true
+                                  console.log("Inside Onclick handler")
+                                  gameLoader.setSource("GameInviteReceivedPopup.qml", { msg: msg, gameId: gameId, player: player })
+                              }
     }
+
+    Popup {
+           id: inviteSuccessPopup
+           modal: true
+           focus: true
+           x: (parent.width - width) / 2
+           y: (parent.height - height) / 2
+           contentItem: Label {
+               text: "Player Invited!"
+               padding: 10
+           }
+       }
 
     Popup {
            id: successPopup
@@ -89,6 +113,7 @@ Rectangle {
         Text {
             text: "Mankala Next Gen"
             color: "black"
+            font.family: "Minecraft"
             anchors.centerIn: parent
         }
     }
@@ -132,6 +157,23 @@ Rectangle {
         }
     }
 
+    Loader {
+        id: gameInviteLoader
+        anchors.fill: parent
+        active: false
+        z: 1000
+        sourceComponent: GameInvitePopup {}
+    }
+
+    Loader {
+        id: gameInviteReceivedLoader
+        anchors.fill: parent
+        active: false
+        z: 1000
+        sourceComponent: GameInviteReceivedPopup {}
+    }
+
+
     Rectangle {
         id: profileButton
         width: 80
@@ -174,7 +216,7 @@ Rectangle {
         id: boardSelectionSection
         anchors.top: title.bottom
         width: homepage.width
-        height: (homepage.height * 0.9)/2
+        height: (homepage.height * 0.45)
         color: "transparent"
 
         Column {
@@ -219,74 +261,99 @@ Rectangle {
         id: opponentSelectionSection
         anchors.top: boardSelectionSection.bottom
         width: homepage.width
-        height: (homepage.height * 0.9)/2
+        height: (homepage.height * 0.45)
         color: "transparent"
-
-        Row {
+        Column {
+            // anchors.fill: parent
             spacing: 10
 
-            Rectangle {
-                width: (parent.parent.width - 10) / 2
-                height: parent.parent.height / 2
-                color: "yellow"
-                radius: 20
+            Row {
+                spacing: 10
 
-                Text {
-                    text: "Play against Friend"
-                    anchors.centerIn: parent
+                Rectangle {
+                    width: (opponentSelectionSection.width - 10) / 2
+                    height: opponentSelectionSection.height / 3
+                    color: "yellow"
+                    radius: 20
+
+                    Text {
+                        text: "Play against Friend"
+                        anchors.centerIn: parent
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if(screenHeight > screenWidth) {
+                                window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+                                    boardName: boardName,
+                                    screenWidth: screenWidth,
+                                    screenHeight: screenHeight,
+                                    opponent: "human"
+                                })
+                            } else {
+                                window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+                                    boardName: boardName,
+                                    screenWidth: screenWidth,
+                                    screenHeight: screenHeight,
+                                    opponent: "human"
+                                })
+                            }
+                        }
+                    }
                 }
 
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        if(screenHeight > screenWidth) {
-                            window.stack.push("../GameWindow/GameWindowLandscape.qml", {
-                                boardName: boardName,
-                                screenWidth: screenWidth,
-                                screenHeight: screenHeight,
-                                opponent: "human"
-                            })
-                        } else {
-                            window.stack.push("../GameWindow/GameWindowPortrait.qml", {
-                                boardName: boardName,
-                                screenWidth: screenWidth,
-                                screenHeight: screenHeight,
-                                opponent: "human"
-                            })
+                Rectangle {
+                    width: (opponentSelectionSection.width - 10) / 2
+                    height: opponentSelectionSection.height / 3
+                    color: "yellow"
+                    radius: 20
+
+                    Text {
+                        text: "Play against AI"
+                        anchors.centerIn: parent
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if(screenHeight > screenWidth) {
+                                window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+                                    boardName: boardName,
+                                    screenWidth: screenWidth,
+                                    screenHeight: screenHeight,
+                                    opponent: "ai"
+                                })
+                            } else {
+                                window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+                                    boardName: boardName,
+                                    screenWidth: screenWidth,
+                                    screenHeight: screenHeight,
+                                    opponent: "ai"
+                                })
+                            }
                         }
                     }
                 }
             }
 
             Rectangle {
-                width: (parent.parent.width - 10) / 2
-                height: parent.parent.height / 2
-                color: "yellow"
+                width: opponentSelectionSection.width / 2
+                height: opponentSelectionSection.height / 3
+                anchors.horizontalCenter: parent.horizontalCenter
                 radius: 20
+                color: "yellow"
 
                 Text {
-                    text: "Play against AI"
+                    text: "Play Online"
                     anchors.centerIn: parent
                 }
 
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
-                        if(screenHeight > screenWidth) {
-                            window.stack.push("../GameWindow/GameWindowLandscape.qml", {
-                                boardName: boardName,
-                                screenWidth: screenWidth,
-                                screenHeight: screenHeight,
-                                opponent: "ai"
-                            })
-                        } else {
-                            window.stack.push("../GameWindow/GameWindowPortrait.qml", {
-                                boardName: boardName,
-                                screenWidth: screenWidth,
-                                screenHeight: screenHeight,
-                                opponent: "ai"
-                            })
-                        }
+                        gameInviteLoader.active = true
+                        gameInviteLoader.item.visible = true
                     }
                 }
             }

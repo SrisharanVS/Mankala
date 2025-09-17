@@ -6,6 +6,7 @@
 #include <QXmppQt6/QXmppClient.h>
 #include <QXmppQt6/QXmppLogger.h>
 #include "SettingsManager.h"
+#include <QXmppMessageReceiptManager.h>
 
 
 class EstablishXMPP : public QObject
@@ -15,6 +16,8 @@ class EstablishXMPP : public QObject
     explicit EstablishXMPP(QObject *parent = nullptr);
     Q_INVOKABLE void establishConnection(const QString &location, const QString& username, const QString& passwd);
     void setLocation(const QString &location);
+    Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player);
+    void handleMessage(const QXmppMessage &message);
 
   private:
     QXmppConfiguration config;
@@ -25,6 +28,8 @@ class EstablishXMPP : public QObject
   signals:
     void loginSucceeded(const QString &location);
     void loginFailed(const QString &reason);
+    void gameInviteSent();
+    void gameInviteReceived(const QString& msg, const QString& gameId, const QString& player);
 };
 
 #endif // ESTABLISH_XMPP_H

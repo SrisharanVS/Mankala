@@ -4,15 +4,29 @@
 #include <QXmppQt6/QXmppLogger.h>
 #include "EstablishXMPP.h"
 #include "SettingsManager.h"
-
+#include <QXmppMessage.h>
+#include <QDomElement>
+#include <QUuid>
+#include <iostream>
+#include <QXmppMessageReceiptManager.h>
 
 EstablishXMPP::EstablishXMPP(QObject *parent)
     : QObject(parent) {
     m_client = new QXmppClient(this);
+    auto *receipts = m_client->findExtension<QXmppMessageReceiptManager>();
+    if (!receipts) {
+        receipts = new QXmppMessageReceiptManager;
+        m_client->addExtension(receipts);
+    }
 
+
+    // const QString username = settings.getUsername();
+    // const QString passwd = settings.getPassword();
+    // establishConnection("fromLoadingScreen", username, passwd);
     connect(m_client, &QXmppClient::connected, this, [this]() {
         emit loginSucceeded(m_location);
         settings.saveCredentials(config);
+        std::cout << "Connected to server" << std::endl;
     });
 
     connect(m_client, &QXmppClient::disconnected, this, [this]() {
@@ -35,6 +49,9 @@ EstablishXMPP::EstablishXMPP(QObject *parent)
         }
         m_client->disconnectFromServer();
     });
+
+    connect(m_client, &QXmppClient::messageReceived,
+            this, &EstablishXMPP::handleMessage);
 }
 
 void EstablishXMPP::setLocation(const QString& location) {
@@ -53,4 +70,117 @@ void EstablishXMPP::establishConnection(const QString& location, const QString& 
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
     m_client->connectToServer(config);
+}
+
+void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player) {
+    QXmppMessage msg;
+    msg.setTo(toJid);
+    msg.setType(QXmppMessage::Chat);
+    msg.setBody("invite");
+
+    QXmppElement ext;
+    ext.setTagName("mankala");
+    ext.setAttribute("xmlns", "urn:xmpp:mankala:invite");
+
+    // gameId element
+    QXmppElement idElem;
+    QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    idElem.setTagName("gameId");
+    idElem.setValue(gameId);
+    ext.appendChild(idElem);
+
+    // player element
+    QXmppElement playerElem;
+    playerElem.setTagName("player");
+    playerElem.setValue(player == "Player 1" ? "2" : "1");
+    ext.appendChild(playerElem);
+    msg.setReceiptRequested(true);
+
+    // now assign to the message
+    msg.setExtensions(QXmppElementList() << ext);
+
+    if (!msg.extensions().isEmpty())
+        std::cout << "NOT EMPTY";
+
+    for (const QXmppElement &ext : msg.extensions()) {
+        std::cout << "TAG NAME: " << ext.tagName().toStdString() << std::endl;
+        std::cout << "ATTRIBUTE: " << ext.attribute("xmlns").toStdString() << std::endl;
+    }
+
+    m_client->sendPacket(msg);
+    std::cout << "MESSAGE SENT TO THE OPPONENT";
+    emit gameInviteSent();
+}
+
+void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
+    if (!msg.receiptId().isEmpty()) {
+        std::cout << "Receipt received for message ID: "
+                  << msg.receiptId().toStdString() << std::endl;
+    }
+    if (msg.stamp().isValid() &&
+        msg.stamp().secsTo(QDateTime::currentDateTimeUtc()) > 5) {
+        std::cout << "Ignoring archived message from: "
+                  << msg.from().toStdString()
+                  << " stamp: " << msg.stamp().toString(Qt::ISODate).toStdString()
+                  << std::endl;
+        return;
+    }
+
+
+    std::cout << "LIVE MESSAGE from: "
+              << msg.from().toStdString()
+              << " body: " << msg.body().toStdString()
+              << std::endl;
+
+    if (msg.isReceiptRequested()) {
+        QXmppMessage receipt;
+        receipt.setTo(msg.from());   // send back to original sender
+        receipt.setType(QXmppMessage::Normal);
+        receipt.setId(QUuid::createUuid().toString(QUuid::WithoutBraces));
+
+               // Add <received xmlns='urn:xmpp:receipts' id='original-id'/>
+        QXmppElement receivedElem;
+        receivedElem.setTagName("received");
+        receivedElem.setAttribute("xmlns", "urn:xmpp:receipts");
+        receivedElem.setAttribute("id", msg.id());  // tie to original message ID
+
+        receipt.setExtensions(QXmppElementList() << receivedElem);
+
+               // Send the packet back
+        m_client->sendPacket(receipt);
+
+        std::cout << "Sent receipt for message id=" << msg.id().toStdString()
+                  << " back to " << msg.from().toStdString() << std::endl;
+    }
+
+    if (msg.extensions().isEmpty()) {
+        std::cout << "FALLBACK";
+        return;
+    }
+
+    std::cout <<"EXTENSIONS AVAILABLE";
+    QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    emit gameInviteReceived(msg.from(), "12345", "Player 2");
+    // for (const QXmppElement &ext : msg.extensions()) {
+    //     if (ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:invite")
+    //     {
+    //         // Get <gameId>
+    //         QXmppElement gameIdElem = ext.firstChildElement("gameId");
+    //         QString gameId;
+    //         if (!gameIdElem.isNull()) {
+    //             gameId = gameIdElem.value();   // ✅ use .value() instead of .text()
+    //         }
+
+    //         // Get <player>
+    //         QXmppElement playerElem = ext.firstChildElement("player");
+    //         QString player;
+    //         if (!playerElem.isNull()) {
+    //             player = playerElem.value();
+    //         }
+    //         // std::cout << "Mankala invite received from: " << gameId << "gameId:" << gameId << "player:" << player;
+
+    //                // Now emit your own signal for QML/backend
+    //         emit gameInviteReceived(msg.from(), gameId, player);
+    //     }
+    // }
 }

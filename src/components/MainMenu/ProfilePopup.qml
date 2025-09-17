@@ -158,6 +158,7 @@ Rectangle {
                             Text {
                                 id: passwdLabel
                                 text: "XMPP PASSWORD: "
+
                                 width: implicitWidth
                                 verticalAlignment: Text.AlignVCenter
                             }
@@ -165,6 +166,7 @@ Rectangle {
                             TextField {
                                 id: passwd
                                 width: header.width * 0.25
+                                echoMode: TextInput.Password
                                 placeholderText: qsTr("password")
                                 placeholderTextColor: "grey"
                                 Layout.fillWidth: true
