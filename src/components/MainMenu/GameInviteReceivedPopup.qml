@@ -138,14 +138,16 @@ Rectangle {
                                         boardName: boardName,
                                         screenWidth: screenWidth,
                                         screenHeight: screenHeight,
-                                        opponent: "human"
+                                        player: player,
+                                        opponent: "xmpp"
                                     })
                                 } else {
                                     window.stack.push("../GameWindow/GameWindowPortrait.qml", {
                                         boardName: boardName,
                                         screenWidth: screenWidth,
                                         screenHeight: screenHeight,
-                                        opponent: "human"
+                                        player: player,
+                                        opponent: "xmpp"
                                     })
                                 }
                             }

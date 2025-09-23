@@ -35,8 +35,8 @@ bool Game::isValidMove(int move) {
 QVariantList Game::getBoard() const {
     QVariantList padded = m_board;
     if (o_board) {
-        padded.prepend(o_board->stores.at(m_player2));
-        padded.append(o_board->stores.at(m_player1));
+        padded.prepend(o_board->stores.at(m_player1));
+        padded.append(o_board->stores.at(m_player2));
     } else {
         // Return default board if o_board is not initialized
         padded.prepend(QVariant(0));

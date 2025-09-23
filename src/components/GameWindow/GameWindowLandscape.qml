@@ -15,6 +15,7 @@ Rectangle {
 	property int screenWidth: 0
 	property int screenHeight: 0
 	property string boardName: ""
+	property string player: ""
 	width: screenWidth
 	height: screenHeight
 	property int pitCount: boardName === "Oware" ? 6 :

@@ -238,6 +238,7 @@ Rectangle {
             ComboBox {
                 id: boardSelector
                 model: ["Bohnenspiel", "Oware", "Pallanguli"]
+                currentIndex: 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: parent.width * 0.5
                 font.pixelSize: 16
