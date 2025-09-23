@@ -64,15 +64,18 @@ void EstablishXMPP::establishConnection(const QString& location, const QString& 
 
     // QString username = SettingsManager::getUsername();
     // QString passwd = SettingsManager::getPassword();
+    std::cout << "USER: " << username.toStdString() << " " << "PASSWD: " << passwd.toStdString() << std::endl;
     config.setJid(username);
     config.setPassword(passwd);
     config.setResource("mankala");
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
     m_client->connectToServer(config);
+
 }
 
-void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player) {
+void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, const QString& board) {
+    std::cout << "to: " << toJid.toStdString() << " " << "player: " << player.toStdString() << " " << "board: " << board.toStdString() << std::endl;
     QXmppMessage msg;
     msg.setTo(toJid);
     msg.setType(QXmppMessage::Chat);
@@ -92,15 +95,18 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player) 
     // player element
     QXmppElement playerElem;
     playerElem.setTagName("player");
-    playerElem.setValue(player == "Player 1" ? "2" : "1");
+    playerElem.setValue(player);
     ext.appendChild(playerElem);
+
+    QXmppElement boardElem;
+    boardElem.setTagName("board");
+    boardElem.setValue(board);
+    ext.appendChild(boardElem);
+
     msg.setReceiptRequested(true);
 
     // now assign to the message
     msg.setExtensions(QXmppElementList() << ext);
-
-    if (!msg.extensions().isEmpty())
-        std::cout << "NOT EMPTY";
 
     for (const QXmppElement &ext : msg.extensions()) {
         std::cout << "TAG NAME: " << ext.tagName().toStdString() << std::endl;
@@ -108,7 +114,7 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player) 
     }
 
     m_client->sendPacket(msg);
-    std::cout << "MESSAGE SENT TO THE OPPONENT";
+    std::cout << "MESSAGE SENT TO THE OPPONENT" << std::endl;
     emit gameInviteSent();
 }
 
@@ -157,30 +163,36 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
         std::cout << "FALLBACK";
         return;
     }
-
+    // emit gameInviteReceived(msg.from(), "12345", "2");
     std::cout <<"EXTENSIONS AVAILABLE";
     QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    emit gameInviteReceived(msg.from(), "12345", "Player 2");
-    // for (const QXmppElement &ext : msg.extensions()) {
-    //     if (ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:invite")
-    //     {
-    //         // Get <gameId>
-    //         QXmppElement gameIdElem = ext.firstChildElement("gameId");
-    //         QString gameId;
-    //         if (!gameIdElem.isNull()) {
-    //             gameId = gameIdElem.value();   // ✅ use .value() instead of .text()
-    //         }
 
-    //         // Get <player>
-    //         QXmppElement playerElem = ext.firstChildElement("player");
-    //         QString player;
-    //         if (!playerElem.isNull()) {
-    //             player = playerElem.value();
-    //         }
-    //         // std::cout << "Mankala invite received from: " << gameId << "gameId:" << gameId << "player:" << player;
+    for (const QXmppElement &ext : msg.extensions()) {
+        if (ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:invite")
+        {
+            QXmppElement gameIdElem = ext.firstChildElement("gameId");
+            QString gameId;
+            if (!gameIdElem.isNull()) {
+                gameId = gameIdElem.value();   // ✅ use .value() instead of .text()
+            }
 
-    //                // Now emit your own signal for QML/backend
-    //         emit gameInviteReceived(msg.from(), gameId, player);
-    //     }
-    // }
+            QXmppElement playerElem = ext.firstChildElement("player");
+            QString player;
+            if (!playerElem.isNull()) {
+                player = playerElem.value();
+            }
+
+            QXmppElement boardElem = ext.firstChildElement("board");
+            QString board;
+            if (!boardElem.isNull()) {
+                board = boardElem.value();
+            }
+
+            QString fullFrom = msg.from();
+            QString from = fullFrom.section('@', 0, 0);
+            emit gameInviteReceived(from, gameId, player, board);
+        }
+    }
+
+
 }

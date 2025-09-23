@@ -16,7 +16,7 @@ class EstablishXMPP : public QObject
     explicit EstablishXMPP(QObject *parent = nullptr);
     Q_INVOKABLE void establishConnection(const QString &location, const QString& username, const QString& passwd);
     void setLocation(const QString &location);
-    Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player);
+    Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player, const QString& board);
     void handleMessage(const QXmppMessage &message);
 
   private:
@@ -29,7 +29,7 @@ class EstablishXMPP : public QObject
     void loginSucceeded(const QString &location);
     void loginFailed(const QString &reason);
     void gameInviteSent();
-    void gameInviteReceived(const QString& msg, const QString& gameId, const QString& player);
+    void gameInviteReceived(const QString& msg, const QString& gameId, const QString& player, const QString& board);
 };
 
 #endif // ESTABLISH_XMPP_H

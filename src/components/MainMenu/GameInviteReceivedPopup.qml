@@ -10,6 +10,10 @@ import QtQuick.Layouts
 import Settings 1.0
 
 Rectangle {
+    property string msg: ""
+    property string gameId: ""
+    property string player: ""
+    property string board: ""
     id: gameInviteReceivedPopup
     anchors.fill: parent
     color: "#80000000"
@@ -56,7 +60,7 @@ Rectangle {
                 color: "transparent"
 
                 Text {
-                    text: "Play through XMPP"
+                    text: msg + " has invited you to a match of " + board
                     font.pixelSize: 24
                     font.bold: true
                     anchors.centerIn: parent
@@ -98,7 +102,7 @@ Rectangle {
                 height: parent.height * 0.1
                 color: "transparent"
                 Text {
-                    text: "You are Player: " + gameInviteReceivedPopup.player
+                    text: "You are " + player
                     font.pixelSize: 24
                     font.bold: true
                     color: "#1B5E20"
@@ -122,60 +126,29 @@ Rectangle {
                         color: "transparent"
                         // anchors.centerIn: parent
 
-                        Row {
-                            spacing: 10
+                        Button {
+                            id: acceptButton
+                            height: 50
+                            width: 200
                             anchors.centerIn: parent
-
-                            Text {
-                                id: usernameLabel
-                                text: "XMPP USERNAME: "
-                                width: implicitWidth
-                                verticalAlignment: Text.AlignVCenter
+                            text: "Accept Invite"
+                            onClicked: {
+                                if(screenHeight > screenWidth) {
+                                    window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+                                        boardName: boardName,
+                                        screenWidth: screenWidth,
+                                        screenHeight: screenHeight,
+                                        opponent: "human"
+                                    })
+                                } else {
+                                    window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+                                        boardName: boardName,
+                                        screenWidth: screenWidth,
+                                        screenHeight: screenHeight,
+                                        opponent: "human"
+                                    })
+                                }
                             }
-
-                            TextField {
-                                id: username
-                                width: header.width * 0.25
-                                placeholderText: qsTr("username@jabber.org")
-                                placeholderTextColor: "grey"
-                            }
-                        }
-                    }
-
-                    // Rectangle {
-                    //     width: passwd.implicitWidth
-                    //     height: passwd.implicitHeight
-                    //     color: "transparent"
-
-                    //     Row {
-                    //         spacing: 10
-                    //         anchors.centerIn: parent
-
-                    //         Text {
-                    //             id: passwdLabel
-                    //             text: "Play as: "
-                    //             width: implicitWidth
-                    //             verticalAlignment: Text.AlignVCenter
-                    //         }
-
-                    //         ComboBox {
-                    //             id: playerSelector
-                    //             model: ["Player 1", "Player 2"]
-                    //             anchors.horizontalCenter: parent.horizontalCenter
-                    //             width: parent.width * 0.5
-                    //             font.pixelSize: 16
-                    //             onActivated: {
-                    //                 boardName = currentText
-                    //                 console.log("Board: ", boardName)
-                    //             }
-                    //         }
-                    //     }
-                    // }
-
-                    Button {
-                        text: "Accept"
-                        onClicked: {
-                            console.log("INSIDE INVITE ACCEPT ONCLICK HANDELR")
                         }
                     }
                 }

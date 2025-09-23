@@ -117,65 +117,63 @@ Rectangle {
                     spacing: 10
                     anchors.centerIn: parent
 
-                    Rectangle {
-                        width: username.implicitWidth
-                        height: username.implicitHeight
-                        color: "transparent"
-                        // anchors.centerIn: parent
+                    Row {
+                        spacing: 10
 
-                        Row {
-                            spacing: 10
-                            anchors.centerIn: parent
+                        Text {
+                            id: usernameLabel
+                            text: "XMPP USERNAME: "
+                            verticalAlignment: Text.AlignVCenter
+                        }
 
-                            Text {
-                                id: usernameLabel
-                                text: "XMPP USERNAME: "
-                                width: implicitWidth
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            TextField {
-                                id: username
-                                width: header.width * 0.25
-                                placeholderText: qsTr("username@jabber.org")
-                                placeholderTextColor: "grey"
-                            }
+                        TextField {
+                            id: username
+                            width: 200   // or some fixed width
+                            placeholderText: qsTr("username@jabber.org")
+                            placeholderTextColor: "grey"
                         }
                     }
 
-                    Rectangle {
-                        width: playerSelector.implicitWidth + passwdLabel.implicitWidth
-                        height: passwd.implicitHeight
-                        color: "transparent"
+                    Row {
+                        spacing: 10
 
-                        Row {
-                            spacing: 10
-                            anchors.centerIn: parent
+                        Text {
+                            id: passwdLabel
+                            text: "Play as: "
+                            verticalAlignment: Text.AlignVCenter
+                        }
 
-                            Text {
-                                id: passwdLabel
-                                text: "Play as: "
-                                width: implicitWidth
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            ComboBox {
-                                id: playerSelector
-                                model: ["Player 1", "Player 2"]
-                                font.pixelSize: 16
-                                onActivated: {
-                                    boardName = currentText
-                                    console.log("Board: ", boardName)
-                                }
-                            }
+                        ComboBox {
+                            id: playerSelector
+                            model: ["Player 1", "Player 2"]
+                            currentIndex: 0
+                            font.pixelSize: 16
                         }
                     }
+
+                    Row {
+                        spacing: 10
+
+                        Text {
+                            id: boardSelectionLabel
+                            text: "Choose Board: "
+                            verticalAlignment: Text.AlignVCenter
+                        }
+
+                        ComboBox {
+                            id: boardSelector
+                            model: ["Bohnespiel", "Oware", "Pallanguli"]
+                            currentIndex: 0
+                            font.pixelSize: 16
+                        }
+                    }
+
 
                     Button {
                         text: "Submit"
                         onClicked: {
                             console.log("USERNAME: ", username.text, playerSelector.currentText);
-                            xmpp.sendGameInvite(username.text, playerSelector.currentText);
+                            xmpp.sendGameInvite(username.text, playerSelector.currentText, boardSelector.currentText);
                         }
                     }
                 }

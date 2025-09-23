@@ -46,10 +46,10 @@ Rectangle {
         onGameInviteSent: () => {
             inviteSuccessPopup.open()
         }
-        onGameInviteReceived: (msg, gameId, player) => {
+        onGameInviteReceived: (msg, gameId, player, board) => {
                                   gameInviteReceivedLoader.active = true
                                   console.log("Inside Onclick handler")
-                                  gameLoader.setSource("GameInviteReceivedPopup.qml", { msg: msg, gameId: gameId, player: player })
+                                  gameInviteReceivedLoader.setSource("GameInviteReceivedPopup.qml", { msg: msg, gameId: gameId, player: player, board: board })
                               }
     }
 
