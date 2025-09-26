@@ -126,29 +126,30 @@ Rectangle {
                         color: "transparent"
                         // anchors.centerIn: parent
 
-                        Button {
-                            id: acceptButton
-                            height: 50
-                            width: 200
+                        Row {
+                            id:username
+                            spacing: 10
                             anchors.centerIn: parent
-                            text: "Accept Invite"
-                            onClicked: {
-                                if(screenHeight > screenWidth) {
-                                    window.stack.push("../GameWindow/GameWindowLandscape.qml", {
-                                        boardName: boardName,
-                                        screenWidth: screenWidth,
-                                        screenHeight: screenHeight,
-                                        player: player,
-                                        opponent: "xmpp"
-                                    })
-                                } else {
-                                    window.stack.push("../GameWindow/GameWindowPortrait.qml", {
-                                        boardName: boardName,
-                                        screenWidth: screenWidth,
-                                        screenHeight: screenHeight,
-                                        player: player,
-                                        opponent: "xmpp"
-                                    })
+
+                            Button {
+                                id: acceptButton
+                                height: 50
+                                width: 200
+                                anchors.centerIn: parent.parent
+                                text: "Accept Invite"
+                                onClicked: {
+                                    xmpp.sendInviteResponse("Accept Invite", msg, player, board)
+                                }
+                            }
+
+                            Button {
+                                id: rejectButton
+                                height: 50
+                                width: 200
+                                anchors.centerIn: parent.parent
+                                text: "Reject Invite"
+                                onClicked: {
+                                    xmpp.sendInviteResponse("Reject Invite", msg, player, board)
                                 }
                             }
                         }

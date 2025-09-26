@@ -117,7 +117,7 @@ Rectangle {
 
 				Text {
 					color: "black"
-					text: game.board[13]
+					text: player === "Player 1 " ? game.board[13] : game.board[0]
 					font.pixelSize: 24
 					anchors.centerIn: parent
 				}
@@ -133,7 +133,7 @@ Rectangle {
 			color: "transparent"
 
 			Rectangle {
-				id:pitsPlayer2
+				id:pitsTop
 				height: parent.height / 2
 				width: parent.width
 				anchors.top: parent.top
@@ -149,6 +149,7 @@ Rectangle {
 				Row {
 					anchors.top: blank1.bottom
 					spacing: (parent.width - (pitCount * parent.height * 0.5)) / (pitCount - 1)
+					layoutDirection: player == "Player 1" ? Qt.LeftToRight : Qt.RightToLeft
 
 					Repeater {
 						model: pitCount
@@ -161,9 +162,14 @@ Rectangle {
 
 							MouseArea {
 								anchors.fill: parent
-								enabled: opponent !== "ai"
+								enabled: opponent === "human"
 								onClicked: {
-									game.player2Turn(2 * pitCount - index - 1)
+									if(player === "Player 1") {
+										game.player2Turn(2 * pitCount - index - 1)
+									}
+									else {
+										game.player1Turn(index)
+									}
 								}
 							}
 
@@ -171,7 +177,7 @@ Rectangle {
 								color: "black"
 								font.pixelSize: 24
 								// text: pitCount
-								text: game.board[2 * pitCount - index]
+								text: player === "Player 1" ? game.board[2 * pitCount - index] : game.board[index + 1]
 								anchors.centerIn: parent
 							}
 
@@ -181,7 +187,7 @@ Rectangle {
 			}
 
 			Rectangle {
-				id: pitsPlayer1
+				id: pitsBottom
 				height: parent.height / 2
 				width: parent.width
 				anchors.bottom: parent.bottom
@@ -197,6 +203,7 @@ Rectangle {
 				Row {
 					anchors.top: blank2.bottom
 					spacing: (parent.width - (pitCount * parent.height * 0.5)) / (pitCount - 1)
+					layoutDirection: player == "Player 1" ? Qt.LeftToRight : Qt.RightToLeft
 
 					Repeater {
 						model: pitCount
@@ -211,7 +218,13 @@ Rectangle {
 								anchors.fill: parent
 								enabled: true // Always enabled for player1
 								onClicked: {
-									game.player1Turn(index)
+									if(player === "Player 1") {
+										game.player1Turn(index)
+									}
+									else {
+										game.player2Turn(2 * pitCount - index - 1)
+									}
+
 									if (opponent === "ai") {
 										// For AI, immediately trigger player2Turn after player1Turn
 										game.player2Turn(-1) // -1: dummy, engine will select
@@ -223,7 +236,7 @@ Rectangle {
 								color: "black"
 								font.pixelSize: 24
 								// text: pitCount
-								text: game.board[index + 1]
+								text: player === "Player 1" ? game.board[index + 1] : game.board[2 * pitCount - index]
 								anchors.centerIn: parent
 							}
 
@@ -249,7 +262,7 @@ Rectangle {
 
 				Text {
 					color: "black"
-					text: game.board[0]
+					text: player === "Player 1 " ? game.board[0] : game.board[13]
 					font.pixelSize: 24
 					anchors.centerIn: parent
 				}

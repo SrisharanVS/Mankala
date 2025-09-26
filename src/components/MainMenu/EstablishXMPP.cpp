@@ -78,21 +78,19 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, 
     std::cout << "to: " << toJid.toStdString() << " " << "player: " << player.toStdString() << " " << "board: " << board.toStdString() << std::endl;
     QXmppMessage msg;
     msg.setTo(toJid);
-    msg.setType(QXmppMessage::Chat);
-    msg.setBody("invite");
+    msg.setType(QXmppMessage::Normal);
+    // msg.setBody("invite");
 
     QXmppElement ext;
     ext.setTagName("mankala");
     ext.setAttribute("xmlns", "urn:xmpp:mankala:invite");
 
-    // gameId element
     QXmppElement idElem;
     QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     idElem.setTagName("gameId");
     idElem.setValue(gameId);
     ext.appendChild(idElem);
 
-    // player element
     QXmppElement playerElem;
     playerElem.setTagName("player");
     playerElem.setValue(player);
@@ -102,10 +100,7 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, 
     boardElem.setTagName("board");
     boardElem.setValue(board);
     ext.appendChild(boardElem);
-
-    msg.setReceiptRequested(true);
-
-    // now assign to the message
+    // msg.setReceiptRequested(true);
     msg.setExtensions(QXmppElementList() << ext);
 
     for (const QXmppElement &ext : msg.extensions()) {
@@ -114,15 +109,16 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, 
     }
 
     m_client->sendPacket(msg);
-    std::cout << "MESSAGE SENT TO THE OPPONENT" << std::endl;
     emit gameInviteSent();
+    std::cout << "MESSAGE SENT TO THE OPPONENT" << std::endl;
 }
 
 void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
-    if (!msg.receiptId().isEmpty()) {
-        std::cout << "Receipt received for message ID: "
-                  << msg.receiptId().toStdString() << std::endl;
-    }
+    // if (!msg.receiptId().isEmpty()) {
+    //     std::cout << "Receipt received for message ID: "
+    //               << msg.receiptId().toStdString() << std::endl;
+    // }
+
     if (msg.stamp().isValid() &&
         msg.stamp().secsTo(QDateTime::currentDateTimeUtc()) > 5) {
         std::cout << "Ignoring archived message from: "
@@ -138,33 +134,30 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
               << " body: " << msg.body().toStdString()
               << std::endl;
 
-    if (msg.isReceiptRequested()) {
-        QXmppMessage receipt;
-        receipt.setTo(msg.from());   // send back to original sender
-        receipt.setType(QXmppMessage::Normal);
-        receipt.setId(QUuid::createUuid().toString(QUuid::WithoutBraces));
+    // if (msg.isReceiptRequested()) {
+    //     QXmppMessage receipt;
+    //     receipt.setTo(msg.from());
+    //     receipt.setType(QXmppMessage::Normal);
+    //     receipt.setId(QUuid::createUuid().toString(QUuid::WithoutBraces));
 
-               // Add <received xmlns='urn:xmpp:receipts' id='original-id'/>
-        QXmppElement receivedElem;
-        receivedElem.setTagName("received");
-        receivedElem.setAttribute("xmlns", "urn:xmpp:receipts");
-        receivedElem.setAttribute("id", msg.id());  // tie to original message ID
+    //     QXmppElement receivedElem;
+    //     receivedElem.setTagName("received");
+    //     receivedElem.setAttribute("xmlns", "urn:xmpp:receipts");
+    //     receivedElem.setAttribute("id", msg.id());
+    //     receipt.setExtensions(QXmppElementList() << receivedElem);
 
-        receipt.setExtensions(QXmppElementList() << receivedElem);
+    //     m_client->sendPacket(receipt);
 
-               // Send the packet back
-        m_client->sendPacket(receipt);
-
-        std::cout << "Sent receipt for message id=" << msg.id().toStdString()
-                  << " back to " << msg.from().toStdString() << std::endl;
-    }
+    //     std::cout << "Sent receipt for message id=" << msg.id().toStdString()
+    //               << " back to " << msg.from().toStdString() << std::endl;
+    // }
 
     if (msg.extensions().isEmpty()) {
-        std::cout << "FALLBACK";
+        std::cout << "FALLBACK" << std::endl << std::flush;
         return;
     }
     // emit gameInviteReceived(msg.from(), "12345", "2");
-    std::cout <<"EXTENSIONS AVAILABLE";
+    std::cout <<"EXTENSIONS AVAILABLE" << std::endl;
     QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
 
     for (const QXmppElement &ext : msg.extensions()) {
@@ -173,7 +166,7 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
             QXmppElement gameIdElem = ext.firstChildElement("gameId");
             QString gameId;
             if (!gameIdElem.isNull()) {
-                gameId = gameIdElem.value();   // ✅ use .value() instead of .text()
+                gameId = gameIdElem.value();
             }
 
             QXmppElement playerElem = ext.firstChildElement("player");
@@ -189,10 +182,70 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
             }
 
             QString fullFrom = msg.from();
-            QString from = fullFrom.section('@', 0, 0);
+            QString from = fullFrom.section('/', 0, 0);
             emit gameInviteReceived(from, gameId, player, board);
         }
+
+        else if(ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:inviteAccepted") {
+            QXmppElement playerElem = ext.firstChildElement("player");
+            QXmppElement boardElem = ext.firstChildElement("board");
+            std::cout << "INSIDE IF" << std::endl << std::flush;
+            QString player;
+            if (!playerElem.isNull()) {
+                player = playerElem.value();
+            }
+            QString board;
+            if (!boardElem.isNull()) {
+                board = boardElem.value();
+            }
+            std::cout << "PLAYER: " << player.toStdString() << std::endl << std::flush;
+            emit gameInviteAccepted("sender", player, board);
+        }
+
+        else if(ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:inviteRejected") {
+            QXmppElement playerElem = ext.firstChildElement("player");
+            QString player;
+            if (!playerElem.isNull()) {
+                player = playerElem.value();
+            }
+            emit gameInviteRejected("sender");
+        }
     }
+}
 
-
+void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString& to, const QString& player, const QString& board) {
+    QXmppMessage response;
+    std::cout << "Sending response" << std::endl;
+    std::cout << "To: " << to.toStdString() << " " << "Response: " << responseMsg.toStdString() << " " << "Player: " << player.toStdString() << std::endl;
+    response.setTo(to);
+    response.setType(QXmppMessage::Normal);
+    QXmppElement ext;
+    ext.setTagName("mankala");
+    QXmppElement playerElem;
+    playerElem.setTagName("player");
+    playerElem.setValue(player);
+    ext.appendChild(playerElem);
+    QXmppElement boardElem;
+    boardElem.setTagName("board");
+    boardElem.setValue(board);
+    ext.appendChild(boardElem);
+    response.setBody("GAME INVITE RESPONSE");
+    if(responseMsg == "Accept Invite") {
+        ext.setAttribute("xmlns", "urn:xmpp:mankala:inviteAccepted");
+        response.setExtensions(QXmppElementList() << ext);
+        if (response.extensions().isEmpty()) {
+            std::cout << "FALLBACK";
+        }
+        m_client->sendPacket(response);
+        std::cout << "Accepted Invite -> Response Sent" << std::endl << std::flush;
+        emit gameInviteAccepted("Receiver", player, board);
+    }
+    else if(responseMsg == "Reject Invite") {
+        ext.setAttribute("xmlns", "urn:xmpp:mankala:inviteRejected");
+        response.setExtensions(QXmppElementList() << ext);
+        m_client->sendPacket(response);
+        emit gameInviteRejected("Receiver");
+    }
+    // m_client->sendPacket(response);
+    // emit gameInviteAccepted("Receiver", player);
 }

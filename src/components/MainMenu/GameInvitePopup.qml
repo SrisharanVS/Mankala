@@ -8,15 +8,25 @@ import QtQuick
 import QtQuick.Controls 2.15
 import QtQuick.Layouts
 import Settings 1.0
+import XMPP
 
 Rectangle {
     id: gameInvitePopup
     anchors.fill: parent
     color: "#80000000"
+    signal accepted()
 
     SettingsManager {
         id: settings
     }
+
+    // XMPP {
+    //     id: xmppInv
+    //     onGameInviteAccepted:(party, player) => {
+    //         console.log("HERE")
+    //         accepted(player)
+    //     }
+    // }
 
     MouseArea {
         id: backgroundMouseArea
@@ -128,7 +138,7 @@ Rectangle {
 
                         TextField {
                             id: username
-                            width: 200   // or some fixed width
+                            width: 200
                             placeholderText: qsTr("username@jabber.org")
                             placeholderTextColor: "grey"
                         }
@@ -162,7 +172,7 @@ Rectangle {
 
                         ComboBox {
                             id: boardSelector
-                            model: ["Bohnespiel", "Oware", "Pallanguli"]
+                            model: ["Bohnenspiel", "Oware", "Pallanguli"]
                             currentIndex: 0
                             font.pixelSize: 16
                         }

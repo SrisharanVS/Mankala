@@ -11,12 +11,11 @@ import QtQuick.Layouts
 Rectangle {
     id: rulesPopup
     anchors.fill: parent
-    color: "#80000000" // Semi-transparent background
+    color: "#80000000"
     
     property string boardName: ""
     property string selectedGame: "Bohnenspiel"
     
-    // Background MouseArea to close when clicking outside
     MouseArea {
         id: backgroundMouseArea
         anchors.fill: parent

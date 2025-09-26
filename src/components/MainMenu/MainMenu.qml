@@ -51,6 +51,25 @@ Rectangle {
                                   console.log("Inside Onclick handler")
                                   gameInviteReceivedLoader.setSource("GameInviteReceivedPopup.qml", { msg: msg, gameId: gameId, player: player, board: board })
                               }
+        onGameInviteAccepted: (party, player, board) => {
+                                  if(screenHeight > screenWidth) {
+                                      window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+                                          boardName: board,
+                                          screenWidth: screenWidth,
+                                          screenHeight: screenHeight,
+                                          opponent: "xmpp",
+                                          player: player
+                                      })
+                                  } else {
+                                      window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+                                          boardName: board,
+                                          screenWidth: screenWidth,
+                                          screenHeight: screenHeight,
+                                          opponent: "xmpp",
+                                          player: player
+                                      })
+                                  }
+                              }
     }
 
     Popup {
@@ -90,18 +109,6 @@ Rectangle {
            padding: 10
        }
    }
-
-    // Component.onCompleted: {
-    //     var username = settings.getUsername()
-    //     var password = settings.getPassword()
-
-    //     if (username === "" || password === "") {
-    //         loginPopup.open()
-    //     } else {
-    //         console.log("Loaded credentials:", username, password)
-    //         // xmpp.establishConnection();
-    //     }
-    // }
 
     Rectangle {
         id: title
@@ -163,6 +170,28 @@ Rectangle {
         active: false
         z: 1000
         sourceComponent: GameInvitePopup {}
+        // onLoaded: {
+        //     item.accepted.connect((player) => {
+        //         gameInviteLoader.active = false
+        //         if(screenHeight > screenWidth) {
+        //             window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+        //                 boardName: boardName,
+        //                 screenWidth: screenWidth,
+        //                 screenHeight: screenHeight,
+        //                 opponent: "xmpp",
+        //                 player: player
+        //         })
+        //         } else {
+        //             window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+        //                 boardName: boardName,
+        //                 screenWidth: screenWidth,
+        //                 screenHeight: screenHeight,
+        //                 opponent: "xmpp",
+        //                 player: player
+        //             })
+        //         }
+        //     })
+        // }
     }
 
     Loader {
@@ -290,14 +319,16 @@ Rectangle {
                                     boardName: boardName,
                                     screenWidth: screenWidth,
                                     screenHeight: screenHeight,
-                                    opponent: "human"
+                                    opponent: "human",
+                                    player: "Player 1"
                                 })
                             } else {
                                 window.stack.push("../GameWindow/GameWindowPortrait.qml", {
                                     boardName: boardName,
                                     screenWidth: screenWidth,
                                     screenHeight: screenHeight,
-                                    opponent: "human"
+                                    opponent: "human",
+                                    player: "Player 1"
                                 })
                             }
                         }
