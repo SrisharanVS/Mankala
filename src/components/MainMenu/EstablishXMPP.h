@@ -7,7 +7,15 @@
 #include <QXmppQt6/QXmppLogger.h>
 #include "SettingsManager.h"
 #include <QXmppMessageReceiptManager.h>
+#include <QXmppMucManager.h>
 
+struct Lobby {
+    QString roomJid = "-1";
+    QXmppMucRoom* room;
+    QString player;
+    QString board;
+    bool isSender;
+};
 
 class EstablishXMPP : public QObject
 {
@@ -19,12 +27,20 @@ class EstablishXMPP : public QObject
     Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player, const QString& board);
     void handleMessage(const QXmppMessage &message);
     Q_INVOKABLE void sendInviteResponse(const QString& responseMsg, const QString& to, const QString& player, const QString& board);
+    QString generateJid(int length);
+    void handleMucMessage(const QXmppMessage &msg);
+    Q_INVOKABLE void sendGameMove(const QString &player, const QString &msgBody);
+    Q_INVOKABLE bool checkTurn(const QString &player);
 
   private:
     QXmppConfiguration config;
     QXmppClient *m_client;
     QString m_location;
     SettingsManager settings;
+    QXmppMucManager *m_mucManager;
+    Lobby currentLobby;
+    QXmppMucRoom* room_ptr;
+    int messageCounter = 0;
 
   signals:
     void loginSucceeded(const QString &location);
@@ -33,6 +49,7 @@ class EstablishXMPP : public QObject
     void gameInviteReceived(const QString& msg, const QString& gameId, const QString& player, const QString& board);
     void gameInviteAccepted(const QString& party, const QString& player, const QString& board);
     void gameInviteRejected(const QString& party);
+    void gameMoveReceived(const int move);
 };
 
 #endif // ESTABLISH_XMPP_H

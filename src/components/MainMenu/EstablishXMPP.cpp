@@ -9,16 +9,22 @@
 #include <QUuid>
 #include <iostream>
 #include <QXmppMessageReceiptManager.h>
+#include <QXmppMucManager.h>
+#include <QTimer>
 
 EstablishXMPP::EstablishXMPP(QObject *parent)
-    : QObject(parent) {
+    : QObject(parent), room_ptr(nullptr) {
     m_client = new QXmppClient(this);
     auto *receipts = m_client->findExtension<QXmppMessageReceiptManager>();
     if (!receipts) {
         receipts = new QXmppMessageReceiptManager;
         m_client->addExtension(receipts);
     }
-
+    m_mucManager = new QXmppMucManager;
+    m_client->addExtension(m_mucManager);
+    // m_mucManager->setAutoJoinRooms(true);
+    // m_mucManager->setAutoCreateRooms(true);
+    // m_mucManager->setAutoCreateInvitations(true);
 
     // const QString username = settings.getUsername();
     // const QString passwd = settings.getPassword();
@@ -189,7 +195,12 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
         else if(ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:inviteAccepted") {
             QXmppElement playerElem = ext.firstChildElement("player");
             QXmppElement boardElem = ext.firstChildElement("board");
-            std::cout << "INSIDE IF" << std::endl << std::flush;
+            QXmppElement idElem = ext.firstChildElement("gameId");
+            QString gameId;
+            if (!idElem.isNull()) {
+                gameId = idElem.value();
+            }
+            std::cout << "GAME ID: " << gameId.toStdString() << std::endl << std::flush;
             QString player;
             if (!playerElem.isNull()) {
                 player = playerElem.value();
@@ -199,7 +210,41 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
                 board = boardElem.value();
             }
             std::cout << "PLAYER: " << player.toStdString() << std::endl << std::flush;
-            emit gameInviteAccepted("sender", player, board);
+            // QString roomJid = "zxcvbnm@conference.xmpp.jp";
+            QString roomJid = gameId;
+            // QXmppMucRoom *room = m_mucManager->addRoom(roomJid);
+            room_ptr = m_mucManager->addRoom(roomJid);
+            room_ptr->setNickName("Player 1");
+            room_ptr->join();
+            connect(room_ptr, &QXmppMucRoom::left, this, [this]() {
+                std::cout << "You left the room: " << room_ptr->jid().toStdString() << std::endl;
+                // You can clean up your room pointer here if needed
+                room_ptr = nullptr;
+            });
+            connect(room_ptr, &QXmppMucRoom::kicked, this, [this](const QString &jid, const QString &reason){
+                std::cout << "Kicked from room: " << room_ptr->jid().toStdString()
+                << ", by: " << jid.toStdString()
+                << ", reason: " << reason.toStdString() << std::endl;
+                room_ptr = nullptr; // optional cleanup
+            });
+            connect(room_ptr, &QXmppMucRoom::messageReceived,
+                    this, &EstablishXMPP::handleMucMessage);
+            connect(room_ptr, &QXmppMucRoom::joined, this,
+                    [this, player, board]() {
+                        std::cout << "Joined room: " << room_ptr->jid().toStdString();
+                        // currentLobby.room = room;
+                        std::cout << "room: " << room_ptr << std::endl;
+                        // std::cout << "currentLobby.room: " << currentLobby.room << std::endl << std::flush;
+                        if(room_ptr->isJoined()) {
+                            std::cout << "STILL JOINED" << std::endl << std::flush;
+                        }
+                        emit gameInviteAccepted("Sender", player, board);
+                        room_ptr->sendMessage("THIS IS A TEST MESSAGE");
+                    });
+            currentLobby.roomJid = roomJid;
+            currentLobby.board = board;
+            currentLobby.player = player;
+            currentLobby.isSender = true;
         }
 
         else if(ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:inviteRejected") {
@@ -221,10 +266,19 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
     response.setType(QXmppMessage::Normal);
     QXmppElement ext;
     ext.setTagName("mankala");
+    // QString roomJid = QUuid::createUuid().toString(QUuid::WithoutBraces) + "@conf.xmpp.jp";
+    QString roomJid = "zxcvbnm@conference.xmpp.jp";
+    QXmppElement idElem;
+    QString gameId = roomJid;
+    idElem.setTagName("gameId");
+    idElem.setValue(gameId);
+    ext.appendChild(idElem);
+
     QXmppElement playerElem;
     playerElem.setTagName("player");
     playerElem.setValue(player);
     ext.appendChild(playerElem);
+
     QXmppElement boardElem;
     boardElem.setTagName("board");
     boardElem.setValue(board);
@@ -238,7 +292,23 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
         }
         m_client->sendPacket(response);
         std::cout << "Accepted Invite -> Response Sent" << std::endl << std::flush;
-        emit gameInviteAccepted("Receiver", player, board);
+        QXmppMucRoom *room = m_mucManager->addRoom(roomJid);
+        room->setNickName("Player 2");
+        room->join();
+        connect(room, &QXmppMucRoom::joined, this,
+                [this, room, player, board]() {
+                    std::cout << "Joined room: " << room->jid().toStdString();
+                    currentLobby.room = room;
+                    std::cout << "room: " << room << std::endl;
+                    std::cout << "currentLobby.room: " << currentLobby.room << std::endl << std::flush;
+                    connect(room, &QXmppMucRoom::messageReceived,
+                            this, &EstablishXMPP::handleMucMessage);
+                    emit gameInviteAccepted("Receiver", player, board);
+                });
+        currentLobby.roomJid = roomJid;
+        currentLobby.board = board;
+        currentLobby.player = player;
+        currentLobby.isSender = true;
     }
     else if(responseMsg == "Reject Invite") {
         ext.setAttribute("xmlns", "urn:xmpp:mankala:inviteRejected");
@@ -249,3 +319,50 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
     // m_client->sendPacket(response);
     // emit gameInviteAccepted("Receiver", player);
 }
+
+void EstablishXMPP::handleMucMessage(const QXmppMessage &msg) {
+    std::cout << "LIVE MUC MESSAGE from: "
+              << msg.from().toStdString()
+              << " body: " << msg.body().toStdString()
+              << std::endl;
+    std::cout << "MSG BODY IN INT: " << msg.body().toInt() << std::endl << std::flush;
+    std::cout << "MSG COUNTER: " << messageCounter << std::endl << std::flush;
+    // if(msg.body().toInt() == messageCounter) {
+    //     messageCounter++;
+    //     emit gameMoveReceived(msg.body().toInt());
+    // }
+}
+
+void EstablishXMPP::sendGameMove(const QString &player, const QString &msgBody) {
+    std::cout << "INSIDE sendGameMove" << std::endl << std::flush;
+    // QXmppMucRoom *room;
+    // if (!currentLobby.room || !currentLobby.room->isJoined()) {
+        // std::cout << "NOT JOINED ROOM" << std::endl << std::flush;
+        // room = m_mucManager->addRoom(currentLobby.roomJid);
+        // room->setNickName("Player 1");
+        // room->join();
+        // return;
+    // }
+
+    bool isTurn = checkTurn(player);
+
+    if (isTurn) {
+        room_ptr->sendMessage("msgBody");
+        messageCounter++;
+
+        std::cout << player.toStdString() << "sent:" << msgBody.toStdString() << std::endl;
+    } else {
+        std::cout << player.toStdString() << "tried to send, but it’s not their turn!" << std::endl;
+    }
+}
+
+bool EstablishXMPP::checkTurn(const QString &player) {
+    std::cout << "Checking Turn" << std::endl << std::flush;
+    std::cout << "MSG COUNTER in checking: " << messageCounter << std::endl << std::flush;
+    bool isPlayer1 = (player == "Player 1");
+    bool isTurn = (isPlayer1 && messageCounter % 2 == 0) ||
+                  (!isPlayer1 && messageCounter % 2 == 1);
+    std::cout << isTurn << std::endl << std::flush;
+    return isTurn;
+}
+

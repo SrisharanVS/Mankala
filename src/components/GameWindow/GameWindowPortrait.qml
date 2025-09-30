@@ -10,6 +10,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Mankala 1.0
 import Game 1.0
+import XMPP 1.0
 
 Rectangle {
 	property int screenWidth: 0
@@ -29,6 +30,9 @@ Rectangle {
 			game.setVariantType(boardName)
 			game.setOpponent(opponent)
 		}
+	}
+	XMPP {
+		id: xmppGame
 	}
 
 	Dialog {
@@ -64,6 +68,11 @@ Rectangle {
 					   }
 		}
 	}
+
+	// Connections: {
+	// 	target: xmppGame
+	// 	onGameMove
+	// }
 
 	Rectangle {
 		id: backButton
@@ -218,6 +227,21 @@ Rectangle {
 								anchors.fill: parent
 								enabled: true // Always enabled for player1
 								onClicked: {
+									if(opponent === "xmpp") {
+										if(!xmppGame.checkTurn(player)) {
+											return
+										}
+										if(player === "Player 1") {
+											game.player1Turn(index)
+											xmppGame.sendGameMove(player, index.toString())
+											return
+										}
+										else {
+											game.player2Turn(2 * pitCount - index - 1)
+											xmppGame.sendGameMove(player, 2 * pitCount - index - 1)
+											return
+										}
+									}
 									if(player === "Player 1") {
 										game.player1Turn(index)
 									}
