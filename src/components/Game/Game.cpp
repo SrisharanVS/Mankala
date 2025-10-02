@@ -185,3 +185,12 @@ MankalaEngineWrappers::Player Game::finishGame(const QString& decider) {
     Q_EMIT boardChanged();
     // return MankalaEngineWrappers::PLAYER_1;
 }
+
+void Game::applyXmppMove(const int move, const QString& player) {
+    if(player == "Player 1") {
+        player1Turn(move);
+    }
+    else if(player == "Player 2") {
+        player2Turn(move);
+    }
+}

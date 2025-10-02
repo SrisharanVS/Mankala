@@ -11,17 +11,25 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QXmppQt6/QXmppClient.h>
-
+#include <iostream>
 
 int main(int argc, char* argv[]) {
-//    QLoggingCategory::setFilterRules(QStringLiteral("*.debug=true\n*.info=true\n*.warning=true\n*.critical=true"));
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
     qmlRegisterUncreatableMetaObject(MankalaEngineWrappers::staticMetaObject,
                                      "Mankala", 1, 0, "Enums", "Only enums");
     qmlRegisterType<SettingsManager>("Settings", 1, 0, "SettingsManager");
-    qmlRegisterType<Game>("Game", 1, 0, "Game");
-    qmlRegisterType<EstablishXMPP>("XMPP", 1, 0, "XMPP");
+    // qmlRegisterType<Game>("Game", 1, 0, "Game");
+    // qmlRegisterType<EstablishXMPP>("XMPP", 1, 0, "XMPP");
+    Game *game = new Game();                  // dynamic allocation
+    EstablishXMPP *xmpp = new EstablishXMPP();
+
+    engine.rootContext()->setContextProperty("game", game);
+    engine.rootContext()->setContextProperty("xmpp", xmpp);
+    QObject::connect(xmpp, &EstablishXMPP::gameMoveReceived,
+                     game, &Game::applyXmppMove);
+    QObject::connect(xmpp, &EstablishXMPP::gameMoveSent,
+                     game, &Game::applyXmppMove);
     engine.addImportPath(QString::fromStdString("%0/components")
                              .arg(QGuiApplication::applicationDirPath()));
     QObject::connect(

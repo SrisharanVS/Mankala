@@ -7,9 +7,9 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import GameWindow
+// import GameWindow
 import Settings 1.0
-import XMPP 1.0
+// import XMPP 1.0
 
 Rectangle {
     property int screenWidth: 0
@@ -27,50 +27,100 @@ Rectangle {
         id: settings
     }
 
-    XMPP {
-        id:xmpp
-        Component.onCompleted: {
-            xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
-        }
+    // XMPP {
+    //     id:xmpp
+    //     Component.onCompleted: {
+    //         xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
+    //     }
 
-        onLoginSucceeded: (location) => {
-            if(location === "fromProfile")
-            {
+    //     onLoginSucceeded: (location) => {
+    //         if(location === "fromProfile")
+    //         {
+    //             successPopup.open()
+    //         }
+    //     }
+    //     onLoginFailed: (reason) => {
+    //         failPopup.text = "Login failed: " + reason
+    //         failPopup.open()
+    //     }
+    //     onGameInviteSent: () => {
+    //         inviteSuccessPopup.open()
+    //     }
+    //     onGameInviteReceived: (msg, gameId, player, board) => {
+    //                               gameInviteReceivedLoader.active = true
+    //                               console.log("Inside Onclick handler")
+    //                               gameInviteReceivedLoader.setSource("GameInviteReceivedPopup.qml", { msg: msg, gameId: gameId, player: player, board: board })
+    //                           }
+    //     onGameInviteAccepted: (party, player, board) => {
+    //                               if(screenHeight > screenWidth) {
+    //                                   window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+    //                                       boardName: board,
+    //                                       screenWidth: screenWidth,
+    //                                       screenHeight: screenHeight,
+    //                                       opponent: "xmpp",
+    //                                       player: player,
+    //                                       xmppClass: xmpp
+    //                                   })
+    //                               } else {
+    //                                   window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+    //                                       boardName: board,
+    //                                       screenWidth: screenWidth,
+    //                                       screenHeight: screenHeight,
+    //                                       opponent: "xmpp",
+    //                                       player: player,
+    //                                       xmppClass: xmpp
+    //                                   })
+    //                               }
+    //                           }
+    // }
+
+    Component.onCompleted: {
+        xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
+    }
+
+    Connections {
+        target: xmpp
+        onLoginSucceeded: function(location) {
+            if (location === "fromProfile") {
                 successPopup.open()
             }
         }
-        onLoginFailed: (reason) => {
+        onLoginFailed: function(reason) {
             failPopup.text = "Login failed: " + reason
             failPopup.open()
         }
-        onGameInviteSent: () => {
+        onGameInviteSent: function() {
             inviteSuccessPopup.open()
         }
-        onGameInviteReceived: (msg, gameId, player, board) => {
-                                  gameInviteReceivedLoader.active = true
-                                  console.log("Inside Onclick handler")
-                                  gameInviteReceivedLoader.setSource("GameInviteReceivedPopup.qml", { msg: msg, gameId: gameId, player: player, board: board })
-                              }
-        onGameInviteAccepted: (party, player, board) => {
-                                  if(screenHeight > screenWidth) {
-                                      window.stack.push("../GameWindow/GameWindowLandscape.qml", {
-                                          boardName: board,
-                                          screenWidth: screenWidth,
-                                          screenHeight: screenHeight,
-                                          opponent: "xmpp",
-                                          player: player
-                                      })
-                                  } else {
-                                      window.stack.push("../GameWindow/GameWindowPortrait.qml", {
-                                          boardName: board,
-                                          screenWidth: screenWidth,
-                                          screenHeight: screenHeight,
-                                          opponent: "xmpp",
-                                          player: player
-                                      })
-                                  }
-                              }
+        onGameInviteReceived: function(msg, gameId, player, board) {
+            gameInviteReceivedLoader.active = true
+            gameInviteReceivedLoader.setSource("GameInviteReceivedPopup.qml", { msg: msg, gameId: gameId, player: player, board: board })
+        }
+        onGameInviteAccepted: function(party, player, board) {
+            gameInviteLoader.active = false
+            gameInviteReceivedLoader.active = false
+            if (screenHeight > screenWidth) {
+                window.stack.push("../GameWindow/GameWindowLandscape.qml", {
+                    boardName: board,
+                    screenWidth: screenWidth,
+                    screenHeight: screenHeight,
+                    opponent: "xmpp",
+                    player: player,
+                    xmppClass: xmpp
+                })
+            } else {
+                window.stack.push("../GameWindow/GameWindowPortrait.qml", {
+                    boardName: board,
+                    screenWidth: screenWidth,
+                    screenHeight: screenHeight,
+                    opponent: "xmpp",
+                    player: player,
+                    xmppClass: xmpp
+                })
+            }
+        }
     }
+
 
     Popup {
            id: inviteSuccessPopup
@@ -170,28 +220,6 @@ Rectangle {
         active: false
         z: 1000
         sourceComponent: GameInvitePopup {}
-        // onLoaded: {
-        //     item.accepted.connect((player) => {
-        //         gameInviteLoader.active = false
-        //         if(screenHeight > screenWidth) {
-        //             window.stack.push("../GameWindow/GameWindowLandscape.qml", {
-        //                 boardName: boardName,
-        //                 screenWidth: screenWidth,
-        //                 screenHeight: screenHeight,
-        //                 opponent: "xmpp",
-        //                 player: player
-        //         })
-        //         } else {
-        //             window.stack.push("../GameWindow/GameWindowPortrait.qml", {
-        //                 boardName: boardName,
-        //                 screenWidth: screenWidth,
-        //                 screenHeight: screenHeight,
-        //                 opponent: "xmpp",
-        //                 player: player
-        //             })
-        //         }
-        //     })
-        // }
     }
 
     Loader {

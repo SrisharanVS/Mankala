@@ -30,7 +30,7 @@ class EstablishXMPP : public QObject
     QString generateJid(int length);
     void handleMucMessage(const QXmppMessage &msg);
     Q_INVOKABLE void sendGameMove(const QString &player, const QString &msgBody);
-    Q_INVOKABLE bool checkTurn(const QString &player);
+    // Q_INVOKABLE bool checkTurn(const QString &player);
 
   private:
     QXmppConfiguration config;
@@ -41,6 +41,8 @@ class EstablishXMPP : public QObject
     Lobby currentLobby;
     QXmppMucRoom* room_ptr;
     int messageCounter = 0;
+    int previousMoveIndex = 0;
+    bool myTurn = false;
 
   signals:
     void loginSucceeded(const QString &location);
@@ -49,7 +51,9 @@ class EstablishXMPP : public QObject
     void gameInviteReceived(const QString& msg, const QString& gameId, const QString& player, const QString& board);
     void gameInviteAccepted(const QString& party, const QString& player, const QString& board);
     void gameInviteRejected(const QString& party);
-    void gameMoveReceived(const int move);
+    void gameMoveReceived(const int move, const QString& player);
+    void gameMoveSent(const int move, const QString& player);
+    void notMyTurn();
 };
 
 #endif // ESTABLISH_XMPP_H
