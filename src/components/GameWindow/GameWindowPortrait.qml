@@ -57,6 +57,9 @@ Rectangle {
 		onNotMyTurn: () => {
 			notMyTurnPopup.showMessage("It's not your turn!")
 		}
+		onGameMoveReceived: () => {
+			myTurnPopup.showMessage("It's your turn!")
+		}
 	}
 
 	Popup {
@@ -92,6 +95,42 @@ Rectangle {
 			PauseAnimation { duration: 1500 }
 			PropertyAnimation { target: notMyTurnPopup; property: "opacity"; from: 1; to: 0; duration: 400 }
 			ScriptAction { script: notMyTurnPopup.close() }
+		}
+	}
+
+	Popup {
+		id: myTurnPopup
+		width: 220
+		height: 50
+		modal: false
+		focus: false
+		x: (parent.width - width) / 2
+		y: parent.height - height - 80
+		opacity: 0.0
+		background: Rectangle {
+			color: "green"
+			radius: 8
+			opacity: 0.85
+		}
+
+		contentItem: Text {
+			anchors.centerIn: parent
+			color: "white"
+			text: "Your turn!"
+		}
+
+		function showMessage(messageText) {
+			contentItem.text = messageText
+			open()
+			fadeInOut2.start()
+		}
+
+		SequentialAnimation {
+			id: fadeInOut2
+			PropertyAnimation { target: myTurnPopup; property: "opacity"; from: 0; to: 1; duration: 200 }
+			PauseAnimation { duration: 1500 }
+			PropertyAnimation { target: myTurnPopup; property: "opacity"; from: 1; to: 0; duration: 400 }
+			ScriptAction { script: myTurnPopup.close() }
 		}
 	}
 
@@ -163,7 +202,7 @@ Rectangle {
 
 				Text {
 					color: "black"
-					text: player === "Player 1 " ? game.board[13] : game.board[0]
+					text: player === "Player 1" ? game.board[13] : game.board[0]
 					font.pixelSize: 24
 					anchors.centerIn: parent
 				}
@@ -321,7 +360,7 @@ Rectangle {
 
 				Text {
 					color: "black"
-					text: player === "Player 1 " ? game.board[0] : game.board[13]
+					text: player === "Player 1" ? game.board[0] : game.board[13]
 					font.pixelSize: 24
 					anchors.centerIn: parent
 				}
