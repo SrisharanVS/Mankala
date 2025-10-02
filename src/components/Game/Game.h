@@ -33,6 +33,8 @@ class Game : public QObject {
 
     Q_INVOKABLE void isGameOver(const QString& player);
     MankalaEngineWrappers::Player finishGame(const QString& decider);
+  public slots:
+    void applyXmppMove(const int move, const QString& player);
 
   Q_SIGNALS:
     void boardChanged();

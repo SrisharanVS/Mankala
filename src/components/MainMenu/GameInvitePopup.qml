@@ -8,7 +8,7 @@ import QtQuick
 import QtQuick.Controls 2.15
 import QtQuick.Layouts
 import Settings 1.0
-import XMPP
+// import XMPP
 
 Rectangle {
     id: gameInvitePopup

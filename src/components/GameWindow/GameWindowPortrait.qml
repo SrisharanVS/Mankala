@@ -9,13 +9,15 @@ import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 import Mankala 1.0
-import Game 1.0
+// import Game 1.0
+// import XMPP 1.0
 
 Rectangle {
 	property int screenWidth: 0
 	property int screenHeight: 0
 	property string boardName: ""
 	property string player: ""
+	// property XMPP xmppClass
 	width: screenWidth
 	height: screenHeight
 	property int pitCount: boardName === "Oware" ? 6:
@@ -23,13 +25,14 @@ Rectangle {
 						   boardName === "Bohnenspiel" ? 6 : 6
 	property string opponent: ""
 
-	Game {
-		id: game
+	// Game {
+	// 	id: game
 		Component.onCompleted: {
 			game.setVariantType(boardName)
 			game.setOpponent(opponent)
 		}
-	}
+	// }
+
 
 	Dialog {
 		id: gameOverDialog
@@ -46,6 +49,49 @@ Rectangle {
 		contentItem: Text {
 			text: "Game has ended."
 			padding: 10
+		}
+	}
+
+	Connections {
+		target: xmpp
+		onNotMyTurn: () => {
+			notMyTurnPopup.showMessage("It's not your turn!")
+		}
+	}
+
+	Popup {
+		id: notMyTurnPopup
+		width: 220
+		height: 50
+		modal: false
+		focus: false
+		x: (parent.width - width) / 2
+		y: parent.height - height - 80
+		opacity: 0.0
+		background: Rectangle {
+			color: "red"
+			radius: 8
+			opacity: 0.85
+		}
+
+		contentItem: Text {
+			anchors.centerIn: parent
+			color: "white"
+			text: "Not your turn!"
+		}
+
+		function showMessage(messageText) {
+			contentItem.text = messageText
+			open()
+			fadeInOut.start()
+		}
+
+		SequentialAnimation {
+			id: fadeInOut
+			PropertyAnimation { target: notMyTurnPopup; property: "opacity"; from: 0; to: 1; duration: 200 }
+			PauseAnimation { duration: 1500 }
+			PropertyAnimation { target: notMyTurnPopup; property: "opacity"; from: 1; to: 0; duration: 400 }
+			ScriptAction { script: notMyTurnPopup.close() }
 		}
 	}
 
@@ -218,6 +264,19 @@ Rectangle {
 								anchors.fill: parent
 								enabled: true // Always enabled for player1
 								onClicked: {
+									if(opponent === "xmpp") {
+
+										if(player === "Player 1") {
+											// game.player1Turn(index)
+											xmpp.sendGameMove(player, index.toString())
+											return
+										}
+										else {
+											// game.player2Turn(2 * pitCount - index - 1)
+											xmpp.sendGameMove(player, (2 * pitCount - index - 1).toString())
+											return
+										}
+									}
 									if(player === "Player 1") {
 										game.player1Turn(index)
 									}
