@@ -138,7 +138,8 @@ Rectangle {
                                 anchors.centerIn: parent.parent
                                 text: "Accept Invite"
                                 onClicked: {
-                                    xmpp.sendInviteResponse("Accept Invite", msg, player, board)
+                                    var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
+                                    xmpp.sendInviteResponse("Accept Invite", msg, otherPlayer, board)
                                 }
                             }
 
@@ -149,7 +150,8 @@ Rectangle {
                                 anchors.centerIn: parent.parent
                                 text: "Reject Invite"
                                 onClicked: {
-                                    xmpp.sendInviteResponse("Reject Invite", msg, player, board)
+                                    var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
+                                    xmpp.sendInviteResponse("Reject Invite", msg, otherPlayer, board)
                                 }
                             }
                         }

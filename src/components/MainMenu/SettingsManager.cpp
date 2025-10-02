@@ -5,25 +5,25 @@ SettingsManager::SettingsManager(QObject *parent)
     : QObject(parent) {}
 
 void SettingsManager::saveCredentials(const QString &username, const QString &password) {
-    QSettings settings("Mankala", "App");
+    QSettings settings("Mankala2", "App");
     settings.setValue("username", username);
     settings.setValue("password", password);
 }
 
 void SettingsManager::saveCredentials(const QXmppConfiguration config) {
-    QSettings settings("Mankala", "App");
+    QSettings settings("Mankala2", "App");
     settings.setValue("username", config.jid());
     settings.setValue("password", config.password());
     emit usernameChanged();
 }
 
 QString SettingsManager::getUsername() {
-    QSettings settings("Mankala", "App");
+    QSettings settings("Mankala2", "App");
     return settings.value("username", "").toString();
 }
 
 QString SettingsManager::getPassword() {
-    QSettings settings("Mankala", "App");
+    QSettings settings("Mankala2", "App");
     return settings.value("password", "").toString();
 }
 
