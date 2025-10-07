@@ -66,13 +66,16 @@ void Game::setVariantType(const QString& variantName) {
         playerTurn = true;
     }
     // getBoard();
+    else if(variantName == "Pallanguli") {
+        o_board = std::make_unique<MankalaEngine::PallanguliBoard>();
+        o_rules = std::make_unique<MankalaEngine::PallanguliRules>();
+        pitCount = 7;
+        m_board.fill(QVariant(6), 14);
+        playerTurn = true;
+    }
     Q_EMIT boardChanged();
-    // else if(variantName == "Pallanguli") {
-    //     o_board = std::make_unique<MankalaEngine::PallanguliBoard>();
-    //     o_rules = std::make_unique<MankalaEngine::PallanguliRules>();
-    // }
-    o_engine =
-        std::make_unique<MankalaEngine::MankalaEngine>(MankalaEngine::miniMax);
+
+    o_engine = std::make_unique<MankalaEngine::MankalaEngine>(MankalaEngine::miniMax);
 }
 
 void Game::setOpponent(const QString& opponent) {

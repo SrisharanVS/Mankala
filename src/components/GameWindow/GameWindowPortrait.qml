@@ -233,7 +233,7 @@ Rectangle {
 
 				Text {
 					color: "black"
-					text: player === "Player 1" ? game.board[13] : game.board[0]
+					text: player === "Player 1" ? game.board[2*pitCount + 1] : game.board[0]
 					font.pixelSize: 24
 					anchors.centerIn: parent
 				}
@@ -391,7 +391,7 @@ Rectangle {
 
 				Text {
 					color: "black"
-					text: player === "Player 1" ? game.board[0] : game.board[13]
+					text: player === "Player 1" ? game.board[0] : game.board[2*pitCount + 1]
 					font.pixelSize: 24
 					anchors.centerIn: parent
 				}

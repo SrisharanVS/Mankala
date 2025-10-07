@@ -8,6 +8,7 @@
 #include <QObject>
 #include <QVariantList>
 #include <bohnenspielrules.h>
+#include <pallangulirules.h>
 #include <iostream>
 #include <mankalaengine.h>
 #include <memory>
