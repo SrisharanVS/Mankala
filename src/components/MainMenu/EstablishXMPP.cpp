@@ -38,7 +38,9 @@ EstablishXMPP::EstablishXMPP(QObject *parent)
     });
 
     connect(m_client, &QXmppClient::disconnected, this, [this]() {
-        emit loginFailed("Disconnected from server (possible invalid credentials)");
+        if(settings.getUsername() != "") {
+            emit loginFailed("Disconnected from server (possible invalid credentials)");
+        }
     });
 
     connect(m_client, &QXmppClient::error, this, [this](QXmppClient::Error err) {
@@ -80,7 +82,9 @@ void EstablishXMPP::establishConnection(const QString& location, const QString& 
     config.setResource("mankala");
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
-    m_client->connectToServer(config);
+    if(username != "") {
+        m_client->connectToServer(config);
+    }
 
 }
 
