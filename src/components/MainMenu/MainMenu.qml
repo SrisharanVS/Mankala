@@ -106,7 +106,7 @@ Rectangle {
                     screenHeight: screenHeight,
                     opponent: "xmpp",
                     player: player,
-                    xmppClass: xmpp
+                    // xmppClass: xmpp
                 })
             } else {
                 window.stack.push("../GameWindow/GameWindowPortrait.qml", {
@@ -115,7 +115,7 @@ Rectangle {
                     screenHeight: screenHeight,
                     opponent: "xmpp",
                     player: player,
-                    xmppClass: xmpp
+                    // xmppClass: xmpp
                 })
             }
         }

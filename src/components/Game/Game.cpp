@@ -61,7 +61,7 @@ void Game::setVariantType(const QString& variantName) {
         o_board = std::make_unique<MankalaEngine::OwareBoard>();
         o_rules = std::make_unique<MankalaEngine::OwareRules>();
         m_variant = MankalaEngineWrappers::OWARE;
-        pitCount = 4;
+        pitCount = 6;
         m_board.fill(QVariant(4), 12);
         playerTurn = true;
     }
@@ -98,7 +98,7 @@ void Game::player1Turn(int move) {
 }
 
 void Game::player2Turn(int move) {
-    qDebug() << "THE MOVE:" << move;
+    std::cout << "THE MOVE:" << move << std::endl;
     if (playerTurn == false && m_opponent == MankalaEngineWrappers::OpponentType::AI) {
         if (o_engine && o_rules && o_board) {
             o_engine->play(m_player2, *o_rules, *o_board);
@@ -112,6 +112,8 @@ void Game::player2Turn(int move) {
         }
     } else if (playerTurn == false && isValidMove(move) && m_opponent == MankalaEngineWrappers::OpponentType::HUMAN) {
         playerTurn = true;
+        std::cout << "INSIDE IF - THE MOVE:" << move << std::endl;
+        std::cout << "PASSED THE IF CONDITION: " << move - pitCount << std::endl;
         o_rules->move(move - pitCount, m_player2, *o_board);
 
         for (int i = 0; i < 2 * pitCount; i++) {

@@ -8,6 +8,7 @@
 #include "SettingsManager.h"
 #include <QXmppMessageReceiptManager.h>
 #include <QXmppMucManager.h>
+#include <QXmppRosterManager.h>
 
 struct Lobby {
     QString roomJid = "-1";
@@ -31,6 +32,8 @@ class EstablishXMPP : public QObject
     void handleMucMessage(const QXmppMessage &msg);
     Q_INVOKABLE void sendGameMove(const QString &player, const QString &msgBody);
     // Q_INVOKABLE bool checkTurn(const QString &player);
+    void handleRoster();
+    Q_INVOKABLE void leaveMuc();
 
   private:
     QXmppConfiguration config;
@@ -40,6 +43,7 @@ class EstablishXMPP : public QObject
     QXmppMucManager *m_mucManager;
     Lobby currentLobby;
     QXmppMucRoom* room_ptr;
+    QXmppRosterManager* m_roster;
     int messageCounter = 0;
     int previousMoveIndex = 0;
     bool myTurn = false;
@@ -54,6 +58,7 @@ class EstablishXMPP : public QObject
     void gameMoveReceived(const int move, const QString& player);
     void gameMoveSent(const int move, const QString& player);
     void notMyTurn();
+    void leftMatch();
 };
 
 #endif // ESTABLISH_XMPP_H

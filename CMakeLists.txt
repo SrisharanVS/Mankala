@@ -36,10 +36,10 @@ set_target_properties(MankalaNextGen PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-qt_add_resources(MankalaNextGen
-    PREFIX "/"
-    FILES images/logo.jpeg
-)
+# qt_add_resources(MankalaNextGen
+#     PREFIX "/"
+#     FILES images/logo.jpeg
+# )
 
 
 target_include_directories(MankalaNextGen

@@ -60,6 +60,9 @@ Rectangle {
 		onGameMoveReceived: () => {
 			myTurnPopup.showMessage("It's your turn!")
 		}
+		onGameMoveSent: () => {
+			myTurnPopup.hideMessage()
+		}
 	}
 
 	Popup {
@@ -104,13 +107,23 @@ Rectangle {
 		height: 50
 		modal: false
 		focus: false
+		closePolicy: Popup.NoAutoClose  // ✅ prevents it from closing on outside click
 		x: (parent.width - width) / 2
 		y: parent.height - height - 80
 		opacity: 0.0
+
+		// ✅ Transparent MouseArea to pass events through
 		background: Rectangle {
 			color: "green"
 			radius: 8
 			opacity: 0.85
+
+			MouseArea {
+				anchors.fill: parent
+				acceptedButtons: Qt.NoButton   // ✅ ignore all clicks
+				propagateComposedEvents: true  // ✅ pass events to underlying items
+				onPressed: (event) => event.ignore()
+			}
 		}
 
 		contentItem: Text {
@@ -122,17 +135,34 @@ Rectangle {
 		function showMessage(messageText) {
 			contentItem.text = messageText
 			open()
-			fadeInOut2.start()
+			fadeIn.start()
 		}
 
-		SequentialAnimation {
-			id: fadeInOut2
-			PropertyAnimation { target: myTurnPopup; property: "opacity"; from: 0; to: 1; duration: 200 }
-			PauseAnimation { duration: 1500 }
-			PropertyAnimation { target: myTurnPopup; property: "opacity"; from: 1; to: 0; duration: 400 }
-			ScriptAction { script: myTurnPopup.close() }
+		function hideMessage() {
+			fadeOut.start()
+		}
+
+		// ✅ separate fade animations
+		PropertyAnimation {
+			id: fadeIn
+			target: myTurnPopup
+			property: "opacity"
+			from: 0
+			to: 1
+			duration: 200
+		}
+
+		PropertyAnimation {
+			id: fadeOut
+			target: myTurnPopup
+			property: "opacity"
+			from: 1
+			to: 0
+			duration: 300
+			onStopped: myTurnPopup.close()
 		}
 	}
+
 
 	Connections {
 		target: game
@@ -171,6 +201,7 @@ Rectangle {
 		MouseArea {
 			anchors.fill: parent
 			onClicked: {
+				xmpp.leaveMuc()
 				window.stack.pop()
 			}
 			cursorShape: Qt.PointingHandCursor
