@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls 2.15
 import QtQuick.Layouts
 import Settings 1.0
-// import XMPP
 
 Rectangle {
     id: gameInvitePopup
@@ -19,14 +18,6 @@ Rectangle {
     SettingsManager {
         id: settings
     }
-
-    // XMPP {
-    //     id: xmppInv
-    //     onGameInviteAccepted:(party, player) => {
-    //         console.log("HERE")
-    //         accepted(player)
-    //     }
-    // }
 
     MouseArea {
         id: backgroundMouseArea

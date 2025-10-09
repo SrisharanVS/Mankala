@@ -139,7 +139,7 @@ Rectangle {
                                 text: "Accept Invite"
                                 onClicked: {
                                     var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
-                                    xmpp.sendInviteResponse("Accept Invite", msg, otherPlayer, board)
+                                    xmpp.sendInviteResponse("Accept Invite", msg, otherPlayer, board, gameId)
                                 }
                             }
 
@@ -151,7 +151,7 @@ Rectangle {
                                 text: "Reject Invite"
                                 onClicked: {
                                     var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
-                                    xmpp.sendInviteResponse("Reject Invite", msg, otherPlayer, board)
+                                    xmpp.sendInviteResponse("Reject Invite", msg, otherPlayer, board, gameId)
                                 }
                             }
                         }

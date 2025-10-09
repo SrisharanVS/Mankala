@@ -38,9 +38,7 @@ EstablishXMPP::EstablishXMPP(QObject *parent)
     });
 
     connect(m_client, &QXmppClient::disconnected, this, [this]() {
-        if(settings.getUsername() != "") {
-            emit loginFailed("Disconnected from server (possible invalid credentials)");
-        }
+        emit loginFailed("Disconnected from server (possible invalid credentials)");
     });
 
     connect(m_client, &QXmppClient::error, this, [this](QXmppClient::Error err) {
@@ -82,25 +80,51 @@ void EstablishXMPP::establishConnection(const QString& location, const QString& 
     config.setResource("mankala");
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
-    if(username != "") {
-        m_client->connectToServer(config);
-    }
+    m_client->connectToServer(config);
 
 }
 
 void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, const QString& board) {
     std::cout << "to: " << toJid.toStdString() << " " << "player: " << player.toStdString() << " " << "board: " << board.toStdString() << std::endl;
+    
+    // Generate unique game ID
+    QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    
+    // Create pending invite structure
+    PendingInvite* invite = new PendingInvite();
+    invite->gameId = gameId;
+    invite->toJid = toJid;
+    invite->player = player;
+    invite->board = board;
+    invite->sentAt = QDateTime::currentDateTime();
+    invite->isValid = true;
+    
+    // Create 10-second timeout timer
+    invite->timeoutTimer = new QTimer(this);
+    invite->timeoutTimer->setSingleShot(true);
+    invite->timeoutTimer->setInterval(10000); // 10 seconds
+    
+    connect(invite->timeoutTimer, &QTimer::timeout, this, [this, gameId]() {
+        handleInviteTimeout(gameId);
+    });
+    
+    // Store the pending invite
+    pendingInvites[gameId] = invite;
+    
+    // Start the timeout timer
+    invite->timeoutTimer->start();
+    
+    // Create and send XMPP message
     QXmppMessage msg;
     msg.setTo(toJid);
     msg.setType(QXmppMessage::Normal);
-    // msg.setBody("invite");
+    msg.setId(gameId); // Use gameId as message ID for tracking
 
     QXmppElement ext;
     ext.setTagName("mankala");
     ext.setAttribute("xmlns", "urn:xmpp:mankala:invite");
 
     QXmppElement idElem;
-    QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     idElem.setTagName("gameId");
     idElem.setValue(gameId);
     ext.appendChild(idElem);
@@ -114,17 +138,24 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, 
     boardElem.setTagName("board");
     boardElem.setValue(board);
     ext.appendChild(boardElem);
-    // msg.setReceiptRequested(true);
+    
+    // Add timestamp to the invite for accurate expiry calculation
+    QXmppElement timestampElem;
+    timestampElem.setTagName("timestamp");
+    timestampElem.setValue(QString::number(invite->sentAt.toMSecsSinceEpoch()));
+    ext.appendChild(timestampElem);
+    
     msg.setExtensions(QXmppElementList() << ext);
-
-    for (const QXmppElement &ext : msg.extensions()) {
-        std::cout << "TAG NAME: " << ext.tagName().toStdString() << std::endl;
-        std::cout << "ATTRIBUTE: " << ext.attribute("xmlns").toStdString() << std::endl;
-    }
-
+    std::cout << "Marking message as processed: " << gameId.toStdString() << std::endl;
+    markMessageProcessed(gameId);
     m_client->sendPacket(msg);
     emit gameInviteSent();
-    std::cout << "MESSAGE SENT TO THE OPPONENT" << std::endl;
+    
+    std::cout << "Invite sent with gameId: " << gameId.toStdString() 
+              << " at timestamp: " << invite->sentAt.toMSecsSinceEpoch()
+              << " - will timeout in 10 seconds" << std::endl;
+    
+    
 }
 
 void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
@@ -137,10 +168,12 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
         return;
     }
 
-    // if (!msg.receiptId().isEmpty()) {
-    //     std::cout << "Receipt received for message ID: "
-    //               << msg.receiptId().toStdString() << std::endl;
-    // }
+    // Check for duplicate messages using message ID
+    QString messageId = msg.id();
+    if (!messageId.isEmpty() && isMessageProcessed(messageId)) {
+        std::cout << "Ignoring duplicate message ID: " << messageId.toStdString() << std::endl;
+        return;
+    }
 
     if (msg.stamp().isValid() &&
         msg.stamp().secsTo(QDateTime::currentDateTimeUtc()) > 5) {
@@ -154,32 +187,13 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
     std::cout << "LIVE MESSAGE from: "
               << msg.from().toStdString()
               << " body: " << msg.body().toStdString()
+              << " messageId: " << messageId.toStdString()
               << std::endl;
-
-    // if (msg.isReceiptRequested()) {
-    //     QXmppMessage receipt;
-    //     receipt.setTo(msg.from());
-    //     receipt.setType(QXmppMessage::Normal);
-    //     receipt.setId(QUuid::createUuid().toString(QUuid::WithoutBraces));
-
-    //     QXmppElement receivedElem;
-    //     receivedElem.setTagName("received");
-    //     receivedElem.setAttribute("xmlns", "urn:xmpp:receipts");
-    //     receivedElem.setAttribute("id", msg.id());
-    //     receipt.setExtensions(QXmppElementList() << receivedElem);
-
-    //     m_client->sendPacket(receipt);
-
-    //     std::cout << "Sent receipt for message id=" << msg.id().toStdString()
-    //               << " back to " << msg.from().toStdString() << std::endl;
-    // }
 
     if (msg.extensions().isEmpty()) {
         std::cout << "FALLBACK" << std::endl << std::flush;
         return;
     }
-    // emit gameInviteReceived(msg.from(), "12345", "2");
-    // std::cout <<"EXTENSIONS AVAILABLE" << std::endl;
     QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
 
     for (const QXmppElement &ext : msg.extensions()) {
@@ -202,9 +216,31 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
             if (!boardElem.isNull()) {
                 board = boardElem.value();
             }
+            
+            QXmppElement timestampElem = ext.firstChildElement("timestamp");
+            qint64 sentTimestamp = 0;
+            if (!timestampElem.isNull()) {
+                sentTimestamp = timestampElem.value().toLongLong();
+            } else {
+                sentTimestamp = QDateTime::currentMSecsSinceEpoch();
+            }
 
             QString fullFrom = msg.from();
             QString from = fullFrom.section('/', 0, 0);
+            
+            qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+            qint64 elapsedMs = currentTime - sentTimestamp;
+            
+            if (elapsedMs > 10000) {
+                std::cout << "Ignoring expired invite - gameId: " << gameId.toStdString() 
+                          << " elapsed: " << elapsedMs << "ms" << std::endl;
+                return;
+            }
+            
+            markInviteReceived(gameId, from, sentTimestamp);
+            
+            std::cout << "Game invite received - gameId: " << gameId.toStdString() 
+                      << " elapsed since sent: " << elapsedMs << "ms" << std::endl;
             emit gameInviteReceived(from, gameId, player, board);
         }
 
@@ -216,6 +252,13 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
             if (!idElem.isNull()) {
                 gameId = idElem.value();
             }
+            
+            if (!isInviteValid(gameId)) {
+                std::cout << "Ignoring invite acceptance - invite expired or invalid: " 
+                          << gameId.toStdString() << std::endl;
+                return;
+            }
+            
             std::cout << "GAME ID: " << gameId.toStdString() << std::endl << std::flush;
             QString player;
             if (!playerElem.isNull()) {
@@ -232,9 +275,12 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
                 currentLobby.player = "Player 1";
             }
             std::cout << "PLAYER: " << player.toStdString() << std::endl << std::flush;
-            // QString roomJid = "zxcvbnm@conference.xmpp.jp";
-            QString roomJid = gameId;
-            // QXmppMucRoom *room = m_mucManager->addRoom(roomJid);
+            
+            cleanupInvite(gameId);
+            
+            QString roomJid = gameId + "@conference.xmpp.jp";
+            std::cout << "Joining room: " << roomJid.toStdString() << std::endl;
+            
                 room_ptr = m_mucManager->addRoom(roomJid);
                 room_ptr->setNickName(currentLobby.player);
                 room_ptr->join();
@@ -252,18 +298,14 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
                 connect(room_ptr, &QXmppMucRoom::joined, this,
                         [this, player, board]() {
                             std::cout << "Joined room: " << room_ptr->jid().toStdString();
-                            // currentLobby.room = room;
                             std::cout << "room: " << room_ptr << std::endl;
-                            // std::cout << "currentLobby.room: " << currentLobby.room << std::endl << std::flush;
                             if(room_ptr->isJoined()) {
                                 std::cout << "STILL JOINED" << std::endl << std::flush;
                             }
                             emit gameInviteAccepted("Sender", currentLobby.player, board);
-                            // room_ptr->sendMessage("THIS IS A TEST MESSAGE");
                         });
             currentLobby.roomJid = roomJid;
             currentLobby.board = board;
-            // currentLobby.player = player;
             currentLobby.isSender = true;
         }
 
@@ -278,19 +320,29 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
     }
 }
 
-void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString& to, const QString& player, const QString& board) {
-    QXmppMessage response;
+void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString& to, const QString& player, const QString& board, const QString& gameId) {
     std::cout << "Sending response" << std::endl;
-    std::cout << "To: " << to.toStdString() << " " << "Response: " << responseMsg.toStdString() << " " << "Player: " << player.toStdString() << std::endl;
+    std::cout << "To: " << to.toStdString() << " " << "Response: " << responseMsg.toStdString() << " " << "Player: " << player.toStdString() << " GameId: " << gameId.toStdString() << std::endl;
+    
+    if (!isReceivedInviteValid(gameId)) {
+        std::cout << "Invite expired or not found - gameId: " << gameId.toStdString() << std::endl;
+        return;
+    }
+    
+    if (receivedInvites[gameId].first != to) {
+        std::cout << "Invite sender mismatch" << std::endl;
+        return;
+    }
+    
+    QXmppMessage response;
     response.setTo(to);
-    std::cout << "JID: " << m_client->configuration().jid().toStdString() << std::endl;
-    // response.setFrom);
     response.setType(QXmppMessage::Normal);
+    response.setId(gameId + "_response");
+    
     QXmppElement ext;
     ext.setTagName("mankala");
-    QString roomJid = "zxcvbn@conference.xmpp.jp";
+    
     QXmppElement idElem;
-    QString gameId = roomJid;
     idElem.setTagName("gameId");
     idElem.setValue(gameId);
     ext.appendChild(idElem);
@@ -305,14 +357,16 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
     boardElem.setValue(board);
     ext.appendChild(boardElem);
     response.setBody("GAME INVITE RESPONSE");
+    markMessageProcessed(gameId + "_response");
+    std::cout << "Marked message as processed: " << gameId.toStdString() + "_response" << std::endl;
     if(responseMsg == "Accept Invite") {
         ext.setAttribute("xmlns", "urn:xmpp:mankala:inviteAccepted");
         response.setExtensions(QXmppElementList() << ext);
-        if (response.extensions().isEmpty()) {
-            std::cout << "FALLBACK";
-        }
+        
         m_client->sendPacket(response);
         std::cout << "Accepted Invite -> Response Sent" << std::endl << std::flush;
+        
+        QString roomJid = gameId + "@conference.xmpp.jp";
         room_ptr = m_mucManager->addRoom(roomJid);
         room_ptr->setNickName(player);
         room_ptr->join();
@@ -330,19 +384,20 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
         currentLobby.board = board;
         currentLobby.player = player;
         currentLobby.isSender = true;
+        
+        receivedInvites.remove(gameId);
     }
     else if(responseMsg == "Reject Invite") {
         ext.setAttribute("xmlns", "urn:xmpp:mankala:inviteRejected");
         response.setExtensions(QXmppElementList() << ext);
         m_client->sendPacket(response);
+        
+        receivedInvites.remove(gameId);
         emit gameInviteRejected("Receiver");
     }
-    // m_client->sendPacket(response);
-    // emit gameInviteAccepted("Receiver", player);
 }
 
 void EstablishXMPP::handleMucMessage(const QXmppMessage &msg) {
-    // Filter out self-messages in MUC (messages sent by this client)
     if (room_ptr && msg.from().contains(room_ptr->nickName())) {
         std::cout << "Ignoring self-message in MUC from: " << msg.from().toStdString() << std::endl;
         return;
@@ -387,9 +442,7 @@ void EstablishXMPP::handleMucMessage(const QXmppMessage &msg) {
 void EstablishXMPP::sendGameMove(const QString &player, const QString &msgBody) {
     // std::cout << "INSIDE sendGameMove" << std::endl << std::flush;
     std::cout << "Room: " << &room_ptr << std::endl << std::flush;
-    // bool isTurn = checkTurn(player);
     if ( myTurn || (player == "Player 1" && messageCounter == 0)) {
-        // room_ptr->sendMessage(msgBody);
         QXmppMessage move;
         move.setTo(currentLobby.roomJid);
         move.setType(QXmppMessage::GroupChat);
@@ -421,7 +474,6 @@ void EstablishXMPP::handleRoster() {
     for (const QString &jid : roster) {
         std::cout << "Contact JID: " << jid.toStdString() << std::endl;
 
-               // Get entry details
         QXmppRosterIq::Item entry = m_roster->getRosterEntry(jid);
 
         std::cout << "  Name: " << entry.name().toStdString() << std::endl;
@@ -433,7 +485,6 @@ void EstablishXMPP::handleRoster() {
         }
         std::cout << std::endl;
     }
-    // m_roster->getRosterEntry(jid);
 }
 
 void EstablishXMPP::leaveMuc() {
@@ -445,7 +496,120 @@ void EstablishXMPP::leaveMuc() {
     }
 }
 
-// bool EstablishXMPP::checkTurn(const QString &player) {
-//     return true;
-// }
+void EstablishXMPP::handleInviteTimeout(const QString& gameId) {
+    std::cout << "Invite timed out - gameId: " << gameId.toStdString() << std::endl;
+    
+    if (pendingInvites.contains(gameId)) {
+        PendingInvite* invite = pendingInvites[gameId];
+        invite->isValid = false;
+        
+        emit gameInviteTimedOut(invite->toJid);
+        
+        cleanupInvite(gameId);
+    }
+}
+
+bool EstablishXMPP::isInviteValid(const QString& gameId) {
+    if (!pendingInvites.contains(gameId)) {
+        return false;
+    }
+    
+    PendingInvite* invite = pendingInvites[gameId];
+    
+    if (!invite->isValid) {
+        return false;
+    }
+    
+    qint64 secondsElapsed = invite->sentAt.secsTo(QDateTime::currentDateTime());
+    if (secondsElapsed > 10) {
+        std::cout << "Invite expired - " << secondsElapsed << " seconds elapsed" << std::endl;
+        invite->isValid = false;
+        return false;
+    }
+    
+    return true;
+}
+
+void EstablishXMPP::cleanupInvite(const QString& gameId) {
+    if (pendingInvites.contains(gameId)) {
+        PendingInvite* invite = pendingInvites[gameId];
+        
+        if (invite->timeoutTimer) {
+            invite->timeoutTimer->stop();
+            invite->timeoutTimer->deleteLater();
+        }
+        
+        pendingInvites.remove(gameId);
+        delete invite;
+        
+        std::cout << "Cleaned up invite - gameId: " << gameId.toStdString() << std::endl;
+    }
+}
+
+void EstablishXMPP::markInviteReceived(const QString& gameId, const QString& fromJid, qint64 sentTimestamp) {
+    receivedInvites[gameId] = qMakePair(fromJid, sentTimestamp);
+    
+    qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+    qint64 elapsedMs = currentTime - sentTimestamp;
+    qint64 remainingMs = 10000 - elapsedMs;
+    
+    remainingMs += 2000;
+    
+    if (remainingMs > 0) {
+        QTimer::singleShot(remainingMs, this, [this, gameId]() {
+            if (receivedInvites.contains(gameId)) {
+                std::cout << "Removing expired received invite - gameId: " << gameId.toStdString() << std::endl;
+                receivedInvites.remove(gameId);
+            }
+        });
+        
+        std::cout << "Marked invite as received - gameId: " << gameId.toStdString() 
+                  << " (expires in " << remainingMs << "ms)" << std::endl;
+    } else {
+        std::cout << "Warning: Invite already expired when marked - gameId: " << gameId.toStdString() << std::endl;
+    }
+}
+
+bool EstablishXMPP::isReceivedInviteValid(const QString& gameId) {
+    if (!receivedInvites.contains(gameId)) {
+        return false;
+    }
+    
+    qint64 sentTimestamp = receivedInvites[gameId].second;
+    qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+    qint64 elapsedMs = currentTime - sentTimestamp;
+    
+    if (elapsedMs > 10000) {
+        std::cout << "Invite expired - " << elapsedMs << "ms elapsed since sent" << std::endl;
+        return false;
+    }
+    
+    std::cout << "Invite valid - " << elapsedMs << "ms elapsed, " 
+              << (10000 - elapsedMs) << "ms remaining" << std::endl;
+    return true;
+}
+
+bool EstablishXMPP::isMessageProcessed(const QString& messageId) {
+    std::cout << "Checking if message is processed: " << messageId.toStdString() << std::endl;
+    return processedMessageIds.contains(messageId);
+}
+
+void EstablishXMPP::markMessageProcessed(const QString& messageId) {
+    qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+    processedMessageIds[messageId] = currentTime;
+    
+    auto it = processedMessageIds.begin();
+    while (it != processedMessageIds.end()) {
+        qint64 age = currentTime - it.value();
+        if (age > 300000) {
+            std::cout << "Cleaning up old processed message ID: " << it.key().toStdString() << std::endl;
+            it = processedMessageIds.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    
+    std::cout << "Marked message as processed: " << messageId.toStdString() 
+              << " (tracking " << processedMessageIds.size() << " messages)" << std::endl;
+}
 

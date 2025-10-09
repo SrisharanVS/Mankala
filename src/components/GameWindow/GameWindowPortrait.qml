@@ -9,8 +9,6 @@ import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 import Mankala 1.0
-// import Game 1.0
-// import XMPP 1.0
 
 Rectangle {
 	property int screenWidth: 0
@@ -25,13 +23,12 @@ Rectangle {
 						   boardName === "Bohnenspiel" ? 6 : 6
 	property string opponent: ""
 
-	// Game {
-	// 	id: game
-		Component.onCompleted: {
-			game.setVariantType(boardName)
-			game.setOpponent(opponent)
-		}
-	// }
+
+	Component.onCompleted: {
+		game.setVariantType(boardName)
+		game.setOpponent(opponent)
+	}
+
 
 
 	Dialog {
@@ -107,12 +104,12 @@ Rectangle {
 		height: 50
 		modal: false
 		focus: false
-		closePolicy: Popup.NoAutoClose  // ✅ prevents it from closing on outside click
+		closePolicy: Popup.NoAutoClose  
 		x: (parent.width - width) / 2
 		y: parent.height - height - 80
 		opacity: 0.0
 
-		// ✅ Transparent MouseArea to pass events through
+		
 		background: Rectangle {
 			color: "green"
 			radius: 8
@@ -120,8 +117,8 @@ Rectangle {
 
 			MouseArea {
 				anchors.fill: parent
-				acceptedButtons: Qt.NoButton   // ✅ ignore all clicks
-				propagateComposedEvents: true  // ✅ pass events to underlying items
+				acceptedButtons: Qt.NoButton   
+				propagateComposedEvents: true 
 				onPressed: (event) => event.ignore()
 			}
 		}
@@ -142,7 +139,6 @@ Rectangle {
 			fadeOut.start()
 		}
 
-		// ✅ separate fade animations
 		PropertyAnimation {
 			id: fadeIn
 			target: myTurnPopup
