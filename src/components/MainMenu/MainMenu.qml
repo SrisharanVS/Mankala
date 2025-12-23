@@ -86,6 +86,9 @@ Rectangle {
             }
         }
         onLoginFailed: function(reason) {
+            if (reason.indexOf("Disconnected") !== -1) {
+               return
+            }
             failPopup.text = "Login failed: " + reason
             failPopup.open()
         }
