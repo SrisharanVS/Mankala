@@ -57,9 +57,13 @@ Rectangle {
                 
                 Text {
                     text: {
-                        let username = settings.username
-                        let atIndex = username.indexOf("/")
-                        return username !== "" ? "Logged in as: " + (atIndex > -1 ? username.slice(0, atIndex) : username) : ""
+                        var jid = xmpp.currentJid
+                        if(!jid || jid == "Not Logged In"){
+                            return "Not Logged In"
+                        }    
+                        var atIndex = jid.indexOf("/")
+                        var cleanName = (atIndex > -1) ? jid.slice(0, atIndex) : jid
+                        return "Logged in as: " + cleanName
                     }
                     font.pixelSize: 24
                     font.bold: true
@@ -97,7 +101,6 @@ Rectangle {
                 }
             }
             Rectangle {
-                anchors.top: header.bottom
                 width: parent.width
                 height: parent.height * 0.1
                 color: "transparent"
@@ -113,7 +116,6 @@ Rectangle {
             Rectangle {
                 width:  parent.width
                 height: parent.height * 0.9
-                anchors.top: header.bottom
                 color: "transparent"
 
                 Column {

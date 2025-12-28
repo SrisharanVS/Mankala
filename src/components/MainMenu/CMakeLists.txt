@@ -17,6 +17,8 @@ qt_add_qml_module(
         EstablishXMPP.h
         SettingsManager.cpp
         SettingsManager.h
+        CredentialStore.cpp 
+        CredentialStore.h
 )
 
 target_link_libraries(
@@ -24,6 +26,14 @@ target_link_libraries(
     PRIVATE
     Game
     GameWindow
-    QXmpp::QXmpp
+    QXmpp::QXmpp    
+    qt6keychain
+)
+
+target_include_directories(
+    MainMenu
+    PRIVATE
+    ${CMAKE_SOURCE_DIR}/external/qtkeychain/qtkeychain
+    ${CMAKE_BINARY_DIR}/qtkeychain
 )
 

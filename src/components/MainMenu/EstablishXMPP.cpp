@@ -14,6 +14,7 @@
 
 EstablishXMPP::EstablishXMPP(QObject *parent)
     : QObject(parent), room_ptr(nullptr) {
+    m_store = new CredentialStore(this);
     m_client = new QXmppClient(this);
     auto *receipts = m_client->findExtension<QXmppMessageReceiptManager>();
     if (!receipts) {
@@ -31,7 +32,10 @@ EstablishXMPP::EstablishXMPP(QObject *parent)
     // establishConnection("fromLoadingScreen", username, passwd);
     connect(m_client, &QXmppClient::connected, this, [this]() {
         emit loginSucceeded(m_location);
-        settings.saveCredentials(config);
+        m_store->saveCredentials(config.jid(), config.password());
+        // update exposed current JID for QML
+        m_currentJid = config.jid();
+        emit currentJidChanged();
         std::cout << "Connected to server" << std::endl;
     });
 
@@ -60,6 +64,30 @@ EstablishXMPP::EstablishXMPP(QObject *parent)
             this, &EstablishXMPP::handleMessage);
 }
 
+QString EstablishXMPP::currentJid() const {
+    return m_currentJid.isEmpty() ? QStringLiteral("Not Logged In") : m_currentJid;
+}
+
+void EstablishXMPP::attemptAutoLogin()
+{
+    QFuture<CredentialData> future = m_store->loadCredentials();
+    auto watcher = new QFutureWatcher<CredentialData>(this);
+
+    connect(watcher, &QFutureWatcher<CredentialData>::finished, this, [this, watcher]() {
+        CredentialData data = watcher->result();
+
+        if (!data.jid.isEmpty() && !data.password.isEmpty()) {
+            std::cout << "Auto-login: Found credentials for " << data.jid.toStdString() << std::endl;
+            this->establishConnection("AutoLogin", data.jid, data.password);
+        } else {
+            std::cout << "Auto-login: No saved credentials found." << std::endl;
+            emit loginFailed("No saved credentials"); 
+        }
+       watcher->deleteLater();
+    });
+    watcher->setFuture(future);
+}
+
 void EstablishXMPP::setLocation(const QString& location) {
     m_location = location;
 }
@@ -73,6 +101,9 @@ void EstablishXMPP::establishConnection(const QString& location, const QString& 
     std::cout << "USER: " << username.toStdString() << " " << "PASSWD: " << passwd.toStdString() << std::endl;
     config.setJid(username);
     config.setPassword(passwd);
+    // expose the attempted JID immediately to QML
+    m_currentJid = username;
+    emit currentJidChanged();
     config.setResource("mankala");
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
