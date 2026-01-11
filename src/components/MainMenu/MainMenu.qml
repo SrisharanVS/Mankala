@@ -303,6 +303,9 @@ Rectangle {
                     boardName = currentText
                     console.log("Board: ", boardName)
                 }
+                Component.onCompleted: {
+                    boardName = currentText
+                }
             }
 
             Text {
