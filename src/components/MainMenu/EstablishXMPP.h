@@ -8,6 +8,8 @@
 #include "SettingsManager.h"
 #include <QXmppMessageReceiptManager.h>
 #include <QXmppMucManager.h>
+#include <QFutureWatcher>
+#include "CredentialStore.h"
 
 struct Lobby {
     QString roomJid = "-1";
@@ -20,8 +22,11 @@ struct Lobby {
 class EstablishXMPP : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString currentJid READ currentJid NOTIFY currentJidChanged)
   public:
     explicit EstablishXMPP(QObject *parent = nullptr);
+    QString currentJid() const;
+    Q_INVOKABLE void attemptAutoLogin();
     Q_INVOKABLE void establishConnection(const QString &location, const QString& username, const QString& passwd);
     void setLocation(const QString &location);
     Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player, const QString& board);
@@ -43,6 +48,8 @@ class EstablishXMPP : public QObject
     int messageCounter = 0;
     int previousMoveIndex = 0;
     bool myTurn = false;
+    CredentialStore *m_store;
+    QString m_currentJid;
 
   signals:
     void loginSucceeded(const QString &location);
@@ -54,6 +61,7 @@ class EstablishXMPP : public QObject
     void gameMoveReceived(const int move, const QString& player);
     void gameMoveSent(const int move, const QString& player);
     void notMyTurn();
+    void currentJidChanged();
 };
 
 #endif // ESTABLISH_XMPP_H

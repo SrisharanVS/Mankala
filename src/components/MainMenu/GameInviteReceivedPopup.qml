@@ -97,7 +97,6 @@ Rectangle {
                 }
             }
             Rectangle {
-                anchors.top: header.bottom
                 width: parent.width
                 height: parent.height * 0.1
                 color: "transparent"
@@ -113,7 +112,6 @@ Rectangle {
             Rectangle {
                 width:  parent.width
                 height: parent.height * 0.9
-                anchors.top: header.bottom
                 color: "transparent"
 
                 Column {

@@ -75,7 +75,9 @@ Rectangle {
     // }
 
     Component.onCompleted: {
-        xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
+        //xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
+        console.log("Main Menu Loaded. Checking for saved credentials...");
+        xmpp.attemptAutoLogin();
     }
 
     Connections {
@@ -83,6 +85,9 @@ Rectangle {
         onLoginSucceeded: function(location) {
             if (location === "fromProfile") {
                 successPopup.open()
+                profileLoader.active = false
+            }else if(location == "AutoLogin"){
+                console.log("UI: Auto-login successful! Updating interface...")
             }
         }
         onLoginFailed: function(reason) {
@@ -276,12 +281,10 @@ Rectangle {
         height: (homepage.height * 0.45)
         color: "transparent"
 
-        Column {
+            Column {
             id: boardSelection
             width: parent.width
             spacing: 10
-            anchors.top: title.bottom
-            anchors.topMargin: 20
             anchors.centerIn: parent
             anchors.horizontalCenter: parent.horizontalCenter
 
