@@ -5,9 +5,10 @@
 */
 
 import QtQuick
-import QtQuick.Controls 2.15
+import QtQuick.Controls
 import QtQuick.Layouts
 import Settings 1.0
+import org.kde.kirigami as Kirigami
 
 Rectangle {
     property string msg: ""
@@ -26,8 +27,8 @@ Rectangle {
         id: backgroundMouseArea
         anchors.fill: parent
         onClicked: {
-            profilePopup.visible = false
-            profilePopup.parent.active = false
+            gameInviteReceivedPopup.visible = false
+            gameInviteReceivedPopup.parent.active = false
         }
     }
 
@@ -36,15 +37,14 @@ Rectangle {
         width: parent.width * 0.9
         height: parent.height * 0.8
         anchors.centerIn: parent
-        color: "#eab676"
+        color: Kirigami.Theme.backgroundColor
         radius: 20
-        border.color: "#a1561a"
+        border.color: Kirigami.Theme.highlightColor
         border.width: 3
 
         MouseArea {
             anchors.fill: parent
             onClicked: {
-                // Do nothing
             }
         }
 
@@ -56,13 +56,14 @@ Rectangle {
             Rectangle {
                 id: header
                 width: parent.width
-                height: parent.height * 0.1
+                height: 60
                 color: "transparent"
 
                 Text {
-                    text: msg + " has invited you to a match of " + board
+                    text: "Game Invite Received"
                     font.pixelSize: 24
                     font.bold: true
+                    color: Kirigami.Theme.textColor
                     anchors.centerIn: parent
                 }
 
@@ -76,12 +77,12 @@ Rectangle {
                         width: 40
                         height: 40
                         radius: 20
-                        color: "#a1561a"
+                        color: Kirigami.Theme.highlightColor
 
                         Text {
                             text: "✕"
                             color: "white"
-                            font.pixelSize: 20
+                            font.pixelSize: 24
                             font.bold: true
                             anchors.centerIn: parent
                         }
@@ -96,63 +97,88 @@ Rectangle {
                     }
                 }
             }
+
             Rectangle {
-                anchors.top: header.bottom
                 width: parent.width
-                height: parent.height * 0.1
+                height: 60
                 color: "transparent"
                 Text {
-                    text: "You are " + player
-                    font.pixelSize: 24
+                    text: msg + " has invited you to a match of " + board
+                    font.pixelSize: 22
                     font.bold: true
-                    color: "#1B5E20"
+                    color: Kirigami.Theme.textColor
                     anchors.verticalCenter: parent.verticalCenter
+                    wrapMode: Text.WordWrap
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
                 }
             }
 
             Rectangle {
                 width:  parent.width
-                height: parent.height * 0.9
-                anchors.top: header.bottom
+                height: parent.height * 0.6
                 color: "transparent"
+                radius: 10
 
                 Column {
-                    spacing: 10
+                    spacing: 40
                     anchors.centerIn: parent
 
-                    Rectangle {
-                        width: username.implicitWidth
-                        height: username.implicitHeight
-                        color: "transparent"
-                        // anchors.centerIn: parent
+                    Text {
+                        text: "You will play as: " + player
+                        font.pixelSize: 22
+                        font.bold: true
+                        color: Kirigami.Theme.textColor
+                        horizontalAlignment: Text.AlignHCenter
+                    }
 
-                        Row {
-                            id:username
-                            spacing: 10
-                            anchors.centerIn: parent
+                    RowLayout {
+                        spacing: 30
+                        anchors.horizontalCenter: parent.horizontalCenter
 
-                            Button {
-                                id: acceptButton
-                                height: 50
-                                width: 200
-                                anchors.centerIn: parent.parent
-                                text: "Accept Invite"
-                                onClicked: {
-                                    var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
-                                    xmpp.sendInviteResponse("Accept Invite", msg, otherPlayer, board)
-                                }
+                        Button {
+                            implicitWidth: 150
+                            implicitHeight: 50
+                            contentItem: Text {
+                                text: "Accept"
+                                font.pixelSize: 20
+                                font.bold: true
+                                color: Kirigami.Theme.textColor
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+                            background: Rectangle {
+                                color: "#fbc02d" // Using same Yellow as requested ("same design")
+                                radius: 10
+                                border.color: "black"
+                                border.width: 1
+                            }
+                            onClicked: {
+                                var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
+                                xmpp.sendInviteResponse("Accept Invite", msg, otherPlayer, board)
+                            }
+                        }
 
-                            Button {
-                                id: rejectButton
-                                height: 50
-                                width: 200
-                                anchors.centerIn: parent.parent
-                                text: "Reject Invite"
-                                onClicked: {
-                                    var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
-                                    xmpp.sendInviteResponse("Reject Invite", msg, otherPlayer, board)
-                                }
+                        Button {
+                            implicitWidth: 150
+                            implicitHeight: 50
+                            contentItem: Text {
+                                text: "Reject"
+                                font.pixelSize: 20
+                                font.bold: true
+                                color: "white"
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            background: Rectangle {
+                                color: "#d32f2f" // Red for reject
+                                radius: 10
+                                border.color: "black"
+                                border.width: 1
+                            }
+                            onClicked: {
+                                var otherPlayer = (player === "Player 1") ? "Player 2" : "Player 1";
+                                xmpp.sendInviteResponse("Reject Invite", msg, otherPlayer, board)
                             }
                         }
                     }
@@ -161,5 +187,3 @@ Rectangle {
         }
     }
 }
-
-

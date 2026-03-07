@@ -16,7 +16,12 @@ endif()
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(ECM 6.0 REQUIRED NO_MODULE)
+set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+
 find_package(Qt6 REQUIRED COMPONENTS Quick)
+
+find_package(KF6 REQUIRED COMPONENTS I18n Kirigami)
 
 find_package(MankalaEngine REQUIRED)
 
@@ -39,17 +44,21 @@ set_target_properties(MankalaNextGen PROPERTIES
 qt_add_resources(MankalaNextGen
     PREFIX "/"
     FILES images/logo.jpeg
+          images/help-contents.svg
+          images/user-identity.svg
+          images/system-users.svg
+          images/computer.svg
+          images/globe.svg
 )
 
-
-target_include_directories(MankalaNextGen
-    PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/external/mankalaengine/include/mankalaengine
-)
 
 target_link_libraries(MankalaNextGen
     PRIVATE
         QXmpp::QXmpp
+
+        KF6::I18n
+        KF6::Kirigami
+        MankalaEngine::MankalaEngine
 )
 
 include(GNUInstallDirs)

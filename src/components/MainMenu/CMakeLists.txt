@@ -23,7 +23,8 @@ target_link_libraries(
     MainMenu
     PRIVATE
     Game
-    GameWindow
     QXmpp::QXmpp
+    PUBLIC
+    GameWindow
 )
 

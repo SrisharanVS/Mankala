@@ -5,9 +5,10 @@
 */
 
 import QtQuick
-import QtQuick.Controls 2.15
+import QtQuick.Controls 
 import QtQuick.Layouts
 import Settings 1.0
+import org.kde.kirigami as Kirigami
 
 Rectangle {
     id: profilePopup
@@ -32,15 +33,14 @@ Rectangle {
         width: parent.width * 0.9
         height: parent.height * 0.8
         anchors.centerIn: parent
-        color: "#eab676"
+        color: Kirigami.Theme.backgroundColor
         radius: 20
-        border.color: "#a1561a"
+        border.color: Kirigami.Theme.highlightColor
         border.width: 3
         
         MouseArea {
             anchors.fill: parent
             onClicked: {
-                // Do nothing
             }
         }
 
@@ -52,7 +52,7 @@ Rectangle {
             Rectangle {
                 id: header
                 width: parent.width
-                height: parent.height * 0.1
+                height: 60
                 color: "transparent"
                 
                 Text {
@@ -63,6 +63,7 @@ Rectangle {
                     }
                     font.pixelSize: 24
                     font.bold: true
+                    color: Kirigami.Theme.textColor
                     anchors.centerIn: parent
                 }
 
@@ -76,12 +77,12 @@ Rectangle {
                         width: 40
                         height: 40
                         radius: 20
-                        color: "#a1561a"
+                        color: Kirigami.Theme.highlightColor
 
                         Text {
                             text: "✕"
                             color: "white"
-                            font.pixelSize: 20
+                            font.pixelSize: 24
                             font.bold: true
                             anchors.centerIn: parent
                         }
@@ -96,91 +97,116 @@ Rectangle {
                     }
                 }
             }
+            
             Rectangle {
-                anchors.top: header.bottom
                 width: parent.width
-                height: parent.height * 0.1
+                height: 60
                 color: "transparent"
                 Text {
                     text: "Enter your XMPP Credentials to SignIn or Change Account"
-                    font.pixelSize: 24
+                    font.pixelSize: 22
                     font.bold: true
-                    color: "#1B5E20"
+                    color: Kirigami.Theme.textColor
                     anchors.verticalCenter: parent.verticalCenter
+                    wrapMode: Text.WordWrap
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
                 }
             }
 
             Rectangle {
                 width:  parent.width
-                height: parent.height * 0.9
-                anchors.top: header.bottom
-                color: "transparent"
+                height: parent.height * 0.6
+                color: "transparent" 
+                radius: 10
 
                 Column {
-                    spacing: 10
+                    spacing: 50
                     anchors.centerIn: parent
 
-                    Rectangle {
-                        width: username.implicitWidth
-                        height: username.implicitHeight
-                        color: "transparent"
-                        // anchors.centerIn: parent
+                    RowLayout {
+                        spacing: 25
+                        anchors.horizontalCenter: parent.horizontalCenter
 
-                        Row {
-                            spacing: 10
-                            anchors.centerIn: parent
+                        Text {
+                            text: "XMPP USERNAME: "
+                            font.pixelSize: 22
+                            font.bold: true
+                            color: Kirigami.Theme.textColor
+                            Layout.preferredWidth: 180
+                        }
 
-                            Text {
-                                id: usernameLabel
-                                text: "XMPP USERNAME: "
-                                width: implicitWidth
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            TextField {
-                                id: username
-                                width: header.width * 0.25
-                                placeholderText: qsTr("username@jabber.org")
-                                placeholderTextColor: "grey"
+                        TextField {
+                            id: username
+                            Layout.preferredWidth: 250
+                            font.pixelSize: 18
+                            placeholderText: qsTr("username@jabber.org")
+                            placeholderTextColor: "grey"
+                            color: Kirigami.Theme.textColor
+                            background: Rectangle {
+                                color: Kirigami.Theme.alternateBackgroundColor
+                                radius: 5
+                                border.color: Kirigami.Theme.textColor
+                                border.width: 1
                             }
                         }
                     }
 
-                    Rectangle {
-                        width: passwd.implicitWidth
-                        height: passwd.implicitHeight
-                        color: "transparent"
+                    RowLayout {
+                        spacing: 25
+                        anchors.horizontalCenter: parent.horizontalCenter
 
-                        Row {
-                            spacing: 10
-                            anchors.centerIn: parent
+                        Text {
+                            text: "XMPP PASSWORD: "
+                            font.pixelSize: 22
+                            font.bold: true
+                            color: Kirigami.Theme.textColor
+                            Layout.preferredWidth: 180
+                        }
 
-                            Text {
-                                id: passwdLabel
-                                text: "XMPP PASSWORD: "
-
-                                width: implicitWidth
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            TextField {
-                                id: passwd
-                                width: header.width * 0.25
-                                echoMode: TextInput.Password
-                                placeholderText: qsTr("password")
-                                placeholderTextColor: "grey"
-                                Layout.fillWidth: true
+                        TextField {
+                            id: passwd
+                            Layout.preferredWidth: 250
+                            font.pixelSize: 18
+                            echoMode: TextInput.Password
+                            placeholderText: qsTr("password")
+                            placeholderTextColor: "grey"
+                            color: Kirigami.Theme.textColor
+                            background: Rectangle {
+                                color: Kirigami.Theme.alternateBackgroundColor
+                                radius: 5
+                                border.color: Kirigami.Theme.textColor
+                                border.width: 1
                             }
                         }
                     }
 
-                    Button {
-                        text: "Submit"
-                        onClicked: {
-                            console.log("USERNAME: ", username.text);
-                            console.log("PASSWORD: ", passwd.text);
-                            // settings.saveCredentials(username.text, passwd.text);
-                            xmpp.establishConnection("fromProfile", username.text, passwd.text);
+                    Item {
+                        width: parent.width
+                        height: 50
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        
+                        Button {
+                            anchors.centerIn: parent
+                            contentItem: Text {
+                                text: "Submit"
+                                font.pixelSize: 22
+                                font.bold: true
+                                color: Kirigami.Theme.textColor
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            background: Rectangle {
+                                color: "#fbc02d"
+                                radius: 10
+                                border.color: "black"
+                                border.width: 1
+                            }
+                            onClicked: {
+                                console.log("USERNAME: ", username.text);
+                                console.log("PASSWORD: ", passwd.text);
+                                xmpp.establishConnection("fromProfile", username.text, passwd.text);
+                            }
                         }
                     }
                 }

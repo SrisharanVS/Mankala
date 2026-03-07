@@ -8,8 +8,9 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import Mankala 1.0
-import Game 1.0
+// import Game 1.0
 
 Rectangle {
 	property int screenWidth: 0
@@ -22,13 +23,11 @@ Rectangle {
 						   boardName === "Pallanguli" ? 7 :
 						   boardName === "Bohnenspiel" ? 6 : 6
 	property string opponent: ""
+	property var xmppClass
 
-	Game {
-		id: game
-		Component.onCompleted: {
-			game.setVariantType(boardName)
-			game.setOpponent(opponent)
-		}
+	Component.onCompleted: {
+		game.setVariantType(boardName)
+		game.setOpponent(opponent)
 	}
 
 	Dialog {
@@ -89,7 +88,17 @@ Rectangle {
 		height: parent.height * 0.85
 		radius: 20
 		// anchors.fill: parent
-		color: "#a1561a"
+		// anchors.fill: parent
+		color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "#a1561a"
+        Image {
+            anchors.centerIn: parent
+            width: parent.height
+            height: parent.width
+            rotation: 90
+            source: boardName === "Pallanguli" ? "pallanguzhi-board.png" : (boardName === "Oware" ? "oware-board.png" : "bohnenspiel-board.png")
+            visible: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli")
+            fillMode: Image.Stretch
+        }
 
 		Column {
 			id: board
@@ -104,16 +113,26 @@ Rectangle {
 					width: parent.width * 0.5
 					height: parent.height * 0.8
 					anchors.centerIn: parent
-					color: "brown"
+					color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 					radius: 20
+                    Image {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: parent.height * 0.9
+                        rotation: 90
+                        source: "seed.png"
+                        visible: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli")
+                        fillMode: Image.PreserveAspectFit
+                    }
 
 					Text {
 						color: "black"
 						rotation: 90
-						text: game.board[13]
+						text: game.board[2 * pitCount + 1]
 						// text: "1"
-						font.pixelSize: 24
+						font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 32 : 24
 						anchors.centerIn: parent
+						anchors.horizontalCenterOffset: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? -parent.width/2 - 15 : 0
 					}
 				}
 			}
@@ -127,7 +146,7 @@ Rectangle {
 					id: leftCol
 					width: parent.width/2
 					height: parent.height
-					property real pitSize: parent.width * 0.2
+					property real pitSize: boardName === "Pallanguli" ? parent.width * 0.14 : parent.width * 0.2
 					spacing: (height - (pitCount * pitSize)) / (pitCount - 1)
 
 					Repeater {
@@ -137,8 +156,17 @@ Rectangle {
 							width: leftCol.pitSize
 							height: width
 							radius: width / 2
-							color: "brown"
+							color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 							anchors.horizontalCenter: parent.horizontalCenter
+                            Image {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.9
+                                height: parent.height * 0.9
+                                rotation: 90
+                                source: "seed.png"
+                                visible: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli")
+                                fillMode: Image.PreserveAspectFit
+                            }
 
 							MouseArea {
 								anchors.fill: parent
@@ -155,12 +183,11 @@ Rectangle {
 							Text {
 								color: "black"
 								rotation: 90
-								font.pixelSize: 24
-								// text: pitCount
+								font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 32 : 24
 								text: game.board[index + 1]
 								anchors.centerIn: parent
+								anchors.horizontalCenterOffset: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? -parent.width - 15 : 0
 							}
-
 						}
 					}
 				}
@@ -169,7 +196,7 @@ Rectangle {
 					id: rightCol
 					width: parent.width/2
 					height: parent.height
-					property int pitSize: parent.width * 0.2
+					property int pitSize: boardName === "Pallanguli" ? parent.width * 0.14 : parent.width * 0.2
 					spacing: (height - (pitCount * pitSize)) / (pitCount - 1)
 
 					Repeater {
@@ -179,8 +206,17 @@ Rectangle {
 							width: rightCol.pitSize
 							height: width
 							radius: width / 2
-							color: "brown"
+							color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 							anchors.horizontalCenter: parent.horizontalCenter
+                            Image {
+                                anchors.centerIn: parent
+                                width: parent.width * 0.9
+                                height: parent.height * 0.9
+                                rotation: 90
+                                source: "seed.png"
+                                visible: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli")
+                                fillMode: Image.PreserveAspectFit
+                            }
 
 							MouseArea {
 								anchors.fill: parent
@@ -193,10 +229,10 @@ Rectangle {
 							Text {
 								color: "black"
 								rotation: 90
-								font.pixelSize: 24
-								// text: pitCount
+								font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 32 : 24
 								text: game.board[2 * pitCount - index - 1 + 1]
 								anchors.centerIn: parent
+								anchors.horizontalCenterOffset: boardName === "Pallanguli" ? parent.width + 60 : ((boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width + 15 : 0)
 							}
 						}
 					}
@@ -213,18 +249,72 @@ Rectangle {
 					width: parent.width * 0.5
 					height: parent.height * 0.8
 					anchors.centerIn: parent
-					color: "brown"
+					color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 					radius: 20
+                    Image {
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: parent.height * 0.9
+                        rotation: 90
+                        source: "seed.png"
+                        visible: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli")
+                        fillMode: Image.PreserveAspectFit
+                    }
 
 					Text {
 						color: "black"
 						rotation: 90
 						text: game.board[0]
 						// text: "0"
-						font.pixelSize: 24
+						font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 32 : 24
 						anchors.centerIn: parent
+						anchors.horizontalCenterOffset: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? parent.width/2 + 15 : 0
 					}
 				}
+			}
+		}
+
+		Item {
+			rotation: 90
+			anchors.centerIn: parent
+			width: bohnenspielTextLandscape.width
+			height: bohnenspielTextLandscape.height
+			visible: boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli"
+			z: 10
+
+			Text {
+				text: boardName === "Pallanguli" ? "Pallanguzhi" : boardName
+				font.family: "DejaVu Serif"
+				font.pixelSize: parent.parent.height * 0.05
+				font.bold: true
+				font.weight: Font.Black
+				color: "#D49A6A"
+				anchors.centerIn: parent
+				anchors.horizontalCenterOffset: 1
+				anchors.verticalCenterOffset: 1
+			}
+
+			Text {
+				text: boardName === "Pallanguli" ? "Pallanguzhi" : boardName
+				font.family: "DejaVu Serif"
+				font.pixelSize: parent.parent.height * 0.05
+				font.bold: true
+				font.weight: Font.Black
+				color: "#210F04"
+				anchors.centerIn: parent
+				anchors.horizontalCenterOffset: -1
+				anchors.verticalCenterOffset: -1
+			}
+
+			Text {
+				id: bohnenspielTextLandscape
+				text: boardName === "Pallanguli" ? "Pallanguzhi" : boardName
+				font.family: "DejaVu Serif"
+				font.pixelSize: parent.parent.height * 0.05
+				font.bold: true
+				font.weight: Font.Black
+				color: "#5C2E16"
+				anchors.centerIn: parent
 			}
 		}
 	}

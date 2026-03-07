@@ -7,6 +7,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 
 Rectangle {
     id: rulesPopup
@@ -30,16 +31,14 @@ Rectangle {
         width: parent.width * 0.9
         height: parent.height * 0.8
         anchors.centerIn: parent
-        color: "#eab676"
+        color: Kirigami.Theme.backgroundColor
         radius: 20
-        border.color: "#a1561a"
+        border.color: Kirigami.Theme.highlightColor
         border.width: 3
         
-        // MouseArea to prevent clicks inside from closing the popup
         MouseArea {
             anchors.fill: parent
             onClicked: {
-                // Do nothing - prevent event from bubbling up to backgroundMouseArea
             }
         }
 
@@ -54,15 +53,16 @@ Rectangle {
                 height: 50
                 color: "transparent"
                 
-                Row {
+                Item {
                     anchors.fill: parent
                     
                     Text {
                         text: "Game Rules"
-                        font.pixelSize: 24
+                        font.pixelSize: 34
                         font.bold: true
-                        color: "#1B5E20"
+                        color: Kirigami.Theme.textColor
                         anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
                     }
                     
                     Item {
@@ -75,12 +75,12 @@ Rectangle {
                             width: 40
                             height: 40
                             radius: 20
-                            color: "#a1561a"
+                            color: Kirigami.Theme.highlightColor
                             
                             Text {
                                 text: "✕"
                                 color: "white"
-                                font.pixelSize: 20
+                                font.pixelSize: 24
                                 font.bold: true
                                 anchors.centerIn: parent
                             }
@@ -103,7 +103,7 @@ Rectangle {
                 currentIndex: 0 
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: parent.width * 0.6
-                font.pixelSize: 16
+                font.pixelSize: 22
                 onActivated: {
                         boardName = currentText
                         console.log("Board: ", boardName);
@@ -112,15 +112,15 @@ Rectangle {
             
             ScrollView {
                 width: parent.width
-                height: parent.height - header.height - boardSelector.height - 40 // Subtract spacing
+                height: parent.height - header.height - boardSelector.height - 40 
                 
                 TextArea {
                     id: rulesText
                     readOnly: true
                     wrapMode: TextArea.Wrap
                     textFormat: TextArea.RichText
-                    font.pixelSize: 16
-                    color: "#1B5E20"
+                    font.pixelSize: 22
+                    color: Kirigami.Theme.textColor
                     background: Rectangle {
                         color: "transparent"
                     }
