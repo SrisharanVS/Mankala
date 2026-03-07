@@ -30,7 +30,7 @@ int main(int argc, char* argv[]) {
                      game, &Game::applyXmppMove);
     QObject::connect(xmpp, &EstablishXMPP::gameMoveSent,
                      game, &Game::applyXmppMove);
-    engine.addImportPath(QString::fromStdString("%0/components")
+    engine.addImportPath(QString::fromStdString("%0/../components")
                              .arg(QGuiApplication::applicationDirPath()));
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app,

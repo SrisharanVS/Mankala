@@ -15,6 +15,7 @@
 #include <memory>
 #include <moveselection.h>
 #include <owarerules.h>
+#include <pallangulirules.h>
 #include <rules.h>
 #include <utility>
 
@@ -64,13 +65,15 @@ void Game::setVariantType(const QString& variantName) {
         pitCount = 4;
         m_board.fill(QVariant(4), 12);
         playerTurn = true;
+    } else if (variantName == "Pallanguli") {
+        o_board = std::make_unique<MankalaEngine::PallanguliBoard>();
+        o_rules = std::make_unique<MankalaEngine::PallanguliRules>();
+        m_variant = MankalaEngineWrappers::PALLANGULI;
+        pitCount = 7;
+        m_board.fill(QVariant(6), 14);
+        playerTurn = true;
     }
-    // getBoard();
     Q_EMIT boardChanged();
-    // else if(variantName == "Pallanguli") {
-    //     o_board = std::make_unique<MankalaEngine::PallanguliBoard>();
-    //     o_rules = std::make_unique<MankalaEngine::PallanguliRules>();
-    // }
     o_engine =
         std::make_unique<MankalaEngine::MankalaEngine>(MankalaEngine::miniMax);
 }

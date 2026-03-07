@@ -8,30 +8,28 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import Mankala 1.0
 // import Game 1.0
-// import XMPP 1.0
 
 Rectangle {
 	property int screenWidth: 0
 	property int screenHeight: 0
 	property string boardName: ""
 	property string player: ""
-	// property XMPP xmppClass
+	property var xmppClass
 	width: screenWidth
 	height: screenHeight
+    color: Kirigami.Theme.backgroundColor
 	property int pitCount: boardName === "Oware" ? 6:
 						   boardName === "Pallanguli" ? 7 :
 						   boardName === "Bohnenspiel" ? 6 : 6
 	property string opponent: ""
 
-	// Game {
-	// 	id: game
-		Component.onCompleted: {
-			game.setVariantType(boardName)
-			game.setOpponent(opponent)
-		}
-	// }
+	Component.onCompleted: {
+		game.setVariantType(boardName)
+		game.setOpponent(opponent)
+	}
 
 
 	Dialog {
@@ -180,41 +178,85 @@ Rectangle {
 	Rectangle {
 
 		id: board
-		width: parent.width * 0.95
-		height: parent.height * 0.5
-		color: "#a1561a"
+		property real imageAspectRatio: 2816.0 / 1536.0
+		property real maxWidth: parent.width * 0.98
+		property real maxHeight: parent.height * 0.95
+		property real calculatedWidth: Math.min(maxWidth, maxHeight * imageAspectRatio)
+		property real calculatedHeight: calculatedWidth / imageAspectRatio
+		property real beadSize: calculatedHeight * 0.05
+		width: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? calculatedWidth : parent.width * 0.95
+		height: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? calculatedHeight : parent.height * 0.5
+		color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "#a1561a"
 		anchors.centerIn: parent
-		radius: 20
+		radius: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 0 : 20
+		clip: true
+        Image {
+            anchors.fill: parent
+            source: boardName === "Pallanguli" ? "pallanguzhi-board.png" : (boardName === "Oware" ? "oware-board.png" : "bohnenspiel-board.png")
+            visible: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli")
+            fillMode: Image.Stretch
+        }
 
 		Rectangle {
 			id: leftStore
-			anchors.left: parent.left
-			width: parent.width * 0.1
-			height: parent.height
+			x: boardName === "Pallanguli" ? parent.width * 0.030 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.0302 : 0
+			y: boardName === "Pallanguli" ? parent.height * 0.10 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.height * 0.13 : 0
+			width: boardName === "Pallanguli" ? parent.width * 0.10 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.087 : parent.width * 0.1
+			height: boardName === "Pallanguli" ? parent.height * 0.80 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.height * 0.74 : parent.height
 			color: "transparent"
 
 			Rectangle {
 				width: parent.width * 0.8
 				height: parent.height * 0.5
 				anchors.centerIn: parent
-				color: "brown"
+				color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 				radius: 20
+                Repeater {
+                    model: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (player === "Player 1" ? game.board[2 * pitCount + 1] : game.board[0]) : 0
+                    Image {
+                        property int seedCount: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (player === "Player 1" ? game.board[2 * pitCount + 1] : game.board[0]) : 1
+                        // Grid layout: compute optimal cols/rows to fill the right 60% of this box
+                        property real areaW: parent.width * 0.45
+                        property real areaH: parent.height * 0.72
+                        property real originX: parent.width * 0.50   // firmly right side (50% to 95%)
+                        property real originY: parent.height * 0.14
+                        property int cols: Math.max(1, Math.round(Math.sqrt(seedCount * areaW / Math.max(1, areaH))))
+                        property int rows: Math.max(1, Math.ceil(seedCount / cols))
+                        property int col: index % cols
+                        property int row: Math.floor(index / cols)
+                        property real cellW: areaW / Math.max(1, cols)
+                        property real cellH: areaH / Math.max(1, rows)
+                        // organic jitter so seeds look scattered, not mechanical
+                        property real jx: ((index * 7 + col * 3) % 7 - 3) / 3.0 * cellW * 0.40
+                        property real jy: ((index * 11 + row * 5) % 7 - 3) / 3.0 * cellH * 0.40
+                        x: originX + col * cellW + cellW * 0.5 - width / 2 + jx
+                        y: originY + row * cellH + cellH * 0.5 - height / 2 + jy
+                        height: board.beadSize
+                        width: board.beadSize
+                        source: "seed.png"
+                        rotation: (index * 47) % 360
+                    }
+                }
 
-				Text {
-					color: "black"
-					text: player === "Player 1" ? game.board[13] : game.board[0]
-					font.pixelSize: 24
-					anchors.centerIn: parent
-				}
+ 				Kirigami.Heading {
+ 					color: Kirigami.Theme.textColor
+                    level: 1
+ 					text: player === "Player 1" ? game.board[2 * pitCount + 1] : game.board[0]
+ 					font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 40 : 32
+                    font.bold: true
+                    font.weight: Font.Bold
+ 					anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.horizontalCenterOffset: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? -parent.width * 0.7 : 0
+                    anchors.verticalCenter: parent.verticalCenter
+ 				}
 			}
 		}
 
 		Rectangle {
 			id: pits
-			width: parent.width * 0.8
+			x: boardName === "Pallanguli" ? parent.width * 0.165 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.145 : leftStore.width
+			width: boardName === "Pallanguli" ? parent.width * 0.67 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.71 : parent.width * 0.8
 			height: parent.height
-			anchors.left: leftStore.right
-			anchors.right: rightStore.left
 			color: "transparent"
 
 			Rectangle {
@@ -227,23 +269,28 @@ Rectangle {
 				Rectangle {
 					id: blank1
 					width: parent.width
-					height: parent.height * 0.25
+					height: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? parent.height * 0.428 : parent.height * 0.25
 					color: "transparent"
 				}
 
-				Row {
-					anchors.top: blank1.bottom
-					spacing: (parent.width - (pitCount * parent.height * 0.5)) / (pitCount - 1)
-					layoutDirection: player == "Player 1" ? Qt.LeftToRight : Qt.RightToLeft
+				Item {
+					anchors.fill: parent
 
 					Repeater {
 						model: pitCount
 
 						Rectangle {
-							width: height
-							height: parent.parent.height * 0.5
+							property int pitIndex: index
+							property real pitSize: boardName === "Pallanguli" ? pitsTop.height * 0.36 : (boardName === "Bohnenspiel" || boardName === "Oware") ? pitsTop.height * 0.48 : pitsTop.height * 0.5
+							property real startX: boardName === "Pallanguli" ? parent.width * 0.01 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.02 : 0
+							property real pitSpacing: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (parent.width - startX * 2 - pitSize) / (pitCount - 1) : (parent.width - pitSize) / (pitCount - 1)
+							
+							x: player === "Player 1" ? startX + index * pitSpacing : parent.width - startX - pitSize - index * pitSpacing
+							y: boardName === "Pallanguli" ? parent.height * 0.52 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.height * 0.48 : parent.height * 0.25
+							width: pitSize
+							height: pitSize
 							radius: width / 2
-							color: "brown"
+							color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 
 							MouseArea {
 								anchors.fill: parent
@@ -258,16 +305,80 @@ Rectangle {
 								}
 							}
 
-							Text {
-								color: "black"
-								font.pixelSize: 24
-								// text: pitCount
+							Item {
+								anchors.fill: parent
+								clip: true
+								Repeater {
+									model: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (player === "Player 1" ? game.board[2 * pitCount - index] : game.board[index + 1]) : 0
+									Image {
+										property real seed1: ((index + pitIndex) * 7 + 3) % 11 / 11.0
+										property real seed2: ((index + pitIndex) * 13 + 5) % 11 / 11.0
+										x: parent.width * 0.20 + seed1 * parent.width * 0.40
+										y: parent.height * 0.20 + seed2 * parent.height * 0.40
+										height: Math.min(board.beadSize, parent.width * 0.28)
+										width: height
+										source: "seed.png"
+										rotation: seed1 * 360
+									}
+								}
+							}
+
+							Kirigami.Heading {
+								color: Kirigami.Theme.textColor
+                                level: 1
+								font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 40 : 32
+                                font.bold: true
+                                font.weight: Font.Bold
 								text: player === "Player 1" ? game.board[2 * pitCount - index] : game.board[index + 1]
-								anchors.centerIn: parent
+								anchors.horizontalCenter: parent.horizontalCenter
+                                y: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? -height - 15 : parent.height - height + 12
 							}
 
 						}
 					}
+				}
+			}
+
+			Item {
+				anchors.centerIn: parent
+				width: bohnenspielText.width
+				height: bohnenspielText.height
+				visible: boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli"
+				z: 10
+
+				Text {
+					text: boardName === "Pallanguli" ? "Pallanguzhi" : boardName
+					font.family: "DejaVu Serif"
+					font.pixelSize: parent.parent.height * 0.05
+					font.bold: true
+					font.weight: Font.Black
+					color: "#D49A6A"
+					anchors.centerIn: parent
+					anchors.horizontalCenterOffset: 1
+					anchors.verticalCenterOffset: 1
+				}
+
+				Text {
+					text: boardName === "Pallanguli" ? "Pallanguzhi" : boardName
+					font.family: "DejaVu Serif"
+					font.pixelSize: parent.parent.height * 0.05
+					font.bold: true
+					font.weight: Font.Black
+					color: "#210F04"
+					anchors.centerIn: parent
+					anchors.horizontalCenterOffset: -1
+					anchors.verticalCenterOffset: -1
+				}
+
+				Text {
+					id: bohnenspielText
+					text: boardName === "Pallanguli" ? "Pallanguzhi" : boardName
+					font.family: "DejaVu Serif"
+					font.pixelSize: parent.parent.height * 0.05
+					font.bold: true
+					font.weight: Font.Black
+					color: "#5C2E16"
+					anchors.centerIn: parent
 				}
 			}
 
@@ -281,37 +392,38 @@ Rectangle {
 				Rectangle {
 					id: blank2
 					width: parent.width
-					height: parent.height * 0.25
+					height: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? parent.height * 0.20 : parent.height * 0.25
 					color: "transparent"
 				}
 
-				Row {
-					anchors.top: blank2.bottom
-					spacing: (parent.width - (pitCount * parent.height * 0.5)) / (pitCount - 1)
-					layoutDirection: player == "Player 1" ? Qt.LeftToRight : Qt.RightToLeft
+			Item {
+					anchors.fill: parent
 
 					Repeater {
 						model: pitCount
 
 						Rectangle {
-							width: height
-							height: parent.parent.height * 0.5
+							property int pitIndex: index
+							property real pitSize: boardName === "Pallanguli" ? pitsBottom.height * 0.36 : (boardName === "Bohnenspiel" || boardName === "Oware") ? pitsBottom.height * 0.48 : pitsBottom.height * 0.5
+							property real startX: boardName === "Pallanguli" ? parent.width * 0.01 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.02 : 0
+							property real pitSpacing: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (parent.width - startX * 2 - pitSize) / (pitCount - 1) : (parent.width - pitSize) / (pitCount - 1)
+							
+							x: player === "Player 1" ? startX + index * pitSpacing : parent.width - startX - pitSize - index * pitSpacing
+							y: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? parent.height * 0.04 : parent.height * 0.25
+							width: pitSize
+							height: pitSize
 							radius: width / 2
-							color: "brown"
+							color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 
 							MouseArea {
 								anchors.fill: parent
-								enabled: true // Always enabled for player1
 								onClicked: {
 									if(opponent === "xmpp") {
-
 										if(player === "Player 1") {
-											// game.player1Turn(index)
 											xmpp.sendGameMove(player, index.toString())
 											return
 										}
 										else {
-											// game.player2Turn(2 * pitCount - index - 1)
 											xmpp.sendGameMove(player, (2 * pitCount - index - 1).toString())
 											return
 										}
@@ -324,18 +436,38 @@ Rectangle {
 									}
 
 									if (opponent === "ai") {
-										// For AI, immediately trigger player2Turn after player1Turn
-										game.player2Turn(-1) // -1: dummy, engine will select
+										game.player2Turn(-1)
 									}
 								}
 							}
 
-							Text {
-								color: "black"
-								font.pixelSize: 24
-								// text: pitCount
+							Item {
+								anchors.fill: parent
+								clip: true
+								Repeater {
+									model: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (player === "Player 1" ? game.board[index + 1] : game.board[2 * pitCount - index]) : 0
+									Image {
+										property real seed1: ((index + pitIndex) * 7 + 3) % 11 / 11.0
+										property real seed2: ((index + pitIndex) * 13 + 5) % 11 / 11.0
+										x: parent.width * 0.20 + seed1 * parent.width * 0.40
+										y: parent.height * 0.20 + seed2 * parent.height * 0.40
+										height: Math.min(board.beadSize, parent.width * 0.28)
+										width: height
+										source: "seed.png"
+										rotation: seed1 * 360
+									}
+								}
+							}
+
+							Kirigami.Heading {
+								color: Kirigami.Theme.textColor
+                                level: 1
+								font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 40 : 32
+                                font.bold: true
+                                font.weight: Font.Bold
 								text: player === "Player 1" ? game.board[index + 1] : game.board[2 * pitCount - index]
-								anchors.centerIn: parent
+								anchors.horizontalCenter: parent.horizontalCenter
+                                y: boardName === "Pallanguli" ? parent.height + 60 : ((boardName === "Bohnenspiel" || boardName === "Oware") ? parent.height + 15 : parent.height - height + 12)
 							}
 
 						}
@@ -346,23 +478,54 @@ Rectangle {
 
 		Rectangle {
 			id: rightStore
-			anchors.right: parent.right
-			width: parent.width * 0.1
-			height: parent.height
+			x: boardName === "Pallanguli" ? parent.width * 0.870 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.883 : parent.width * 0.9
+			y: boardName === "Pallanguli" ? parent.height * 0.10 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.height * 0.13 : 0
+			width: boardName === "Pallanguli" ? parent.width * 0.10 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.width * 0.087 : parent.width * 0.1
+			height: boardName === "Pallanguli" ? parent.height * 0.80 : (boardName === "Bohnenspiel" || boardName === "Oware") ? parent.height * 0.74 : parent.height
 			color: "transparent"
 
 			Rectangle {
 				width: parent.width * 0.8
 				height: parent.height * 0.5
 				anchors.centerIn: parent
-				color: "brown"
+				color: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? "transparent" : "brown"
 				radius: 20
+                Repeater {
+                    model: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (player === "Player 1" ? game.board[0] : game.board[2 * pitCount + 1]) : 0
+                    Image {
+                        property int seedCount: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? (player === "Player 1" ? game.board[0] : game.board[2 * pitCount + 1]) : 1
+                        // Grid layout: fill the left side of this box
+                        property real areaW: parent.width * 0.45
+                        property real areaH: parent.height * 0.72
+                        property real originX: parent.width * 0.05   // firmly left side (5% to 50%)
+                        property real originY: parent.height * 0.14
+                        property int cols: Math.max(1, Math.round(Math.sqrt(seedCount * areaW / Math.max(1, areaH))))
+                        property int rows: Math.max(1, Math.ceil(seedCount / cols))
+                        property int col: index % cols
+                        property int row: Math.floor(index / cols)
+                        property real cellW: areaW / Math.max(1, cols)
+                        property real cellH: areaH / Math.max(1, rows)
+                        property real jx: ((index * 7 + col * 3) % 7 - 3) / 3.0 * cellW * 0.40
+                        property real jy: ((index * 11 + row * 5) % 7 - 3) / 3.0 * cellH * 0.40
+                        x: originX + col * cellW + cellW * 0.5 - width / 2 + jx
+                        y: originY + row * cellH + cellH * 0.5 - height / 2 + jy
+                        height: board.beadSize
+                        width: board.beadSize
+                        source: "seed.png"
+                        rotation: (index * 47) % 360
+                    }
+                }
 
-				Text {
-					color: "black"
-					text: player === "Player 1" ? game.board[0] : game.board[13]
-					font.pixelSize: 24
-					anchors.centerIn: parent
+				Kirigami.Heading {
+					color: Kirigami.Theme.textColor
+                    level: 1
+					text: player === "Player 1" ? game.board[0] : game.board[2 * pitCount + 1]
+					font.pixelSize: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? 40 : 32
+                    font.bold: true
+                    font.weight: Font.Bold
+					anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.horizontalCenterOffset: (boardName === "Bohnenspiel" || boardName === "Oware" || boardName === "Pallanguli") ? parent.width * 0.7 : 0
+                    anchors.verticalCenter: parent.verticalCenter
 				}
 			}
 		}
