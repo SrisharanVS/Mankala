@@ -1,21 +1,21 @@
-#include <QObject>
-#include <QSettings>
-#include <QXmppQt6/QXmppClient.h>
-#include <QXmppQt6/QXmppLogger.h>
 #include "EstablishXMPP.h"
 #include "SettingsManager.h"
-#include <QXmppMessage.h>
 #include <QDomElement>
+#include <QObject>
+#include <QSettings>
+#include <QTimer>
 #include <QUuid>
-#include <iostream>
+#include <QXmppMessage.h>
 #include <QXmppMessageReceiptManager.h>
 #include <QXmppMucManager.h>
-#include <QTimer>
+#include <QXmppQt6/QXmppClient.h>
+#include <QXmppQt6/QXmppLogger.h>
+#include <iostream>
 
-EstablishXMPP::EstablishXMPP(QObject *parent)
+EstablishXMPP::EstablishXMPP(QObject* parent)
     : QObject(parent), room_ptr(nullptr) {
     m_client = new QXmppClient(this);
-    auto *receipts = m_client->findExtension<QXmppMessageReceiptManager>();
+    auto* receipts = m_client->findExtension<QXmppMessageReceiptManager>();
     if (!receipts) {
         receipts = new QXmppMessageReceiptManager;
         m_client->addExtension(receipts);
@@ -36,52 +36,58 @@ EstablishXMPP::EstablishXMPP(QObject *parent)
     });
 
     connect(m_client, &QXmppClient::disconnected, this, [this]() {
-        emit loginFailed("Disconnected from server (possible invalid credentials)");
+        emit loginFailed(
+            "Disconnected from server (possible invalid credentials)");
     });
 
-    connect(m_client, &QXmppClient::error, this, [this](QXmppClient::Error err) {
-        switch (err) {
-        case QXmppClient::SocketError:
-            emit loginFailed("Network error: cannot reach server");
-            break;
-        case QXmppClient::KeepAliveError:
-            emit loginFailed("Connection lost (keep-alive failed)");
-            break;
-        case QXmppClient::XmppStreamError:
-            emit loginFailed("Stream error (check server settings)");
-            break;
-        default:
-            emit loginFailed("Unknown XMPP error");
-        }
-        m_client->disconnectFromServer();
-    });
+    connect(m_client, &QXmppClient::error, this,
+            [this](QXmppClient::Error err) {
+                switch (err) {
+                case QXmppClient::SocketError:
+                    emit loginFailed("Network error: cannot reach server");
+                    break;
+                case QXmppClient::KeepAliveError:
+                    emit loginFailed("Connection lost (keep-alive failed)");
+                    break;
+                case QXmppClient::XmppStreamError:
+                    emit loginFailed("Stream error (check server settings)");
+                    break;
+                default:
+                    emit loginFailed("Unknown XMPP error");
+                }
+                m_client->disconnectFromServer();
+            });
 
-    connect(m_client, &QXmppClient::messageReceived,
-            this, &EstablishXMPP::handleMessage);
+    connect(m_client, &QXmppClient::messageReceived, this,
+            &EstablishXMPP::handleMessage);
 }
 
 void EstablishXMPP::setLocation(const QString& location) {
     m_location = location;
 }
 
-void EstablishXMPP::establishConnection(const QString& location, const QString& username, const QString& passwd) {
+void EstablishXMPP::establishConnection(const QString& location,
+                                        const QString& username,
+                                        const QString& passwd) {
     m_client->disconnectFromServer();
     setLocation(location);
 
     // QString username = SettingsManager::getUsername();
     // QString passwd = SettingsManager::getPassword();
-    std::cout << "USER: " << username.toStdString() << " " << "PASSWD: " << passwd.toStdString() << std::endl;
+    std::cout << "USER: " << username.toStdString() << std::endl;
     config.setJid(username);
     config.setPassword(passwd);
     config.setResource("mankala");
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
     m_client->connectToServer(config);
-
 }
 
-void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, const QString& board) {
-    std::cout << "to: " << toJid.toStdString() << " " << "player: " << player.toStdString() << " " << "board: " << board.toStdString() << std::endl;
+void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player,
+                                   const QString& board) {
+    std::cout << "to: " << toJid.toStdString() << " "
+              << "player: " << player.toStdString() << " "
+              << "board: " << board.toStdString() << std::endl;
     QXmppMessage msg;
     msg.setTo(toJid);
     msg.setType(QXmppMessage::Normal);
@@ -109,9 +115,10 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, 
     // msg.setReceiptRequested(true);
     msg.setExtensions(QXmppElementList() << ext);
 
-    for (const QXmppElement &ext : msg.extensions()) {
+    for (const QXmppElement& ext : msg.extensions()) {
         std::cout << "TAG NAME: " << ext.tagName().toStdString() << std::endl;
-        std::cout << "ATTRIBUTE: " << ext.attribute("xmlns").toStdString() << std::endl;
+        std::cout << "ATTRIBUTE: " << ext.attribute("xmlns").toStdString()
+                  << std::endl;
     }
 
     m_client->sendPacket(msg);
@@ -119,7 +126,7 @@ void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player, 
     std::cout << "MESSAGE SENT TO THE OPPONENT" << std::endl;
 }
 
-void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
+void EstablishXMPP::handleMessage(const QXmppMessage& msg) {
     // if (!msg.receiptId().isEmpty()) {
     //     std::cout << "Receipt received for message ID: "
     //               << msg.receiptId().toStdString() << std::endl;
@@ -128,17 +135,14 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
     if (msg.stamp().isValid() &&
         msg.stamp().secsTo(QDateTime::currentDateTimeUtc()) > 5) {
         std::cout << "Ignoring archived message from: "
-                  << msg.from().toStdString()
-                  << " stamp: " << msg.stamp().toString(Qt::ISODate).toStdString()
+                  << msg.from().toStdString() << " stamp: "
+                  << msg.stamp().toString(Qt::ISODate).toStdString()
                   << std::endl;
         return;
     }
 
-
-    std::cout << "LIVE MESSAGE from: "
-              << msg.from().toStdString()
-              << " body: " << msg.body().toStdString()
-              << std::endl;
+    std::cout << "LIVE MESSAGE from: " << msg.from().toStdString()
+              << " body: " << msg.body().toStdString() << std::endl;
 
     // if (msg.isReceiptRequested()) {
     //     QXmppMessage receipt;
@@ -166,9 +170,9 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
     // std::cout <<"EXTENSIONS AVAILABLE" << std::endl;
     QString gameId = QUuid::createUuid().toString(QUuid::WithoutBraces);
 
-    for (const QXmppElement &ext : msg.extensions()) {
-        if (ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:invite")
-        {
+    for (const QXmppElement& ext : msg.extensions()) {
+        if (ext.tagName() == "mankala" &&
+            ext.attribute("xmlns") == "urn:xmpp:mankala:invite") {
             QXmppElement gameIdElem = ext.firstChildElement("gameId");
             QString gameId;
             if (!gameIdElem.isNull()) {
@@ -192,7 +196,8 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
             emit gameInviteReceived(from, gameId, player, board);
         }
 
-        else if(ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:inviteAccepted") {
+        else if (ext.tagName() == "mankala" &&
+                 ext.attribute("xmlns") == "urn:xmpp:mankala:inviteAccepted") {
             QXmppElement playerElem = ext.firstChildElement("player");
             QXmppElement boardElem = ext.firstChildElement("board");
             QXmppElement idElem = ext.firstChildElement("gameId");
@@ -200,7 +205,8 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
             if (!idElem.isNull()) {
                 gameId = idElem.value();
             }
-            std::cout << "GAME ID: " << gameId.toStdString() << std::endl << std::flush;
+            std::cout << "GAME ID: " << gameId.toStdString() << std::endl
+                      << std::flush;
             QString player;
             if (!playerElem.isNull()) {
                 player = playerElem.value();
@@ -209,49 +215,57 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
             if (!boardElem.isNull()) {
                 board = boardElem.value();
             }
-            if(player == "Player 1") {
+            if (player == "Player 1") {
                 currentLobby.player = "Player 2";
-            }
-            else if(player == "Player 2") {
+            } else if (player == "Player 2") {
                 currentLobby.player = "Player 1";
             }
-            std::cout << "PLAYER: " << player.toStdString() << std::endl << std::flush;
+            std::cout << "PLAYER: " << player.toStdString() << std::endl
+                      << std::flush;
             // QString roomJid = "zxcvbnm@conference.xmpp.jp";
             QString roomJid = gameId;
             // QXmppMucRoom *room = m_mucManager->addRoom(roomJid);
-                room_ptr = m_mucManager->addRoom(roomJid);
-                room_ptr->setNickName(currentLobby.player);
-                room_ptr->join();
-                connect(room_ptr, &QXmppMucRoom::left, this, [this]() {
-                    std::cout << "You left the room: " << room_ptr->jid().toStdString() << std::endl;
-                    // You can clean up your room pointer here if needed
+            room_ptr = m_mucManager->addRoom(roomJid);
+            room_ptr->setNickName(currentLobby.player);
+            room_ptr->join();
+            connect(room_ptr, &QXmppMucRoom::left, this, [this]() {
+                std::cout << "You left the room: "
+                          << room_ptr->jid().toStdString() << std::endl;
+                // You can clean up your room pointer here if needed
+            });
+            connect(room_ptr, &QXmppMucRoom::kicked, this,
+                    [this](const QString& jid, const QString& reason) {
+                        std::cout << "Kicked from room: "
+                                  << room_ptr->jid().toStdString()
+                                  << ", by: " << jid.toStdString()
+                                  << ", reason: " << reason.toStdString()
+                                  << std::endl;
+                    });
+            connect(room_ptr, &QXmppMucRoom::messageReceived, this,
+                    &EstablishXMPP::handleMucMessage);
+            connect(
+                room_ptr, &QXmppMucRoom::joined, this, [this, player, board]() {
+                    std::cout << "Joined room: "
+                              << room_ptr->jid().toStdString();
+                    // currentLobby.room = room;
+                    std::cout << "room: " << room_ptr << std::endl;
+                    // std::cout << "currentLobby.room: " << currentLobby.room
+                    // << std::endl << std::flush;
+                    if (room_ptr->isJoined()) {
+                        std::cout << "STILL JOINED" << std::endl << std::flush;
+                    }
+                    emit gameInviteAccepted("Sender", currentLobby.player,
+                                            board);
+                    room_ptr->sendMessage("THIS IS A TEST MESSAGE");
                 });
-                connect(room_ptr, &QXmppMucRoom::kicked, this, [this](const QString &jid, const QString &reason){
-                    std::cout << "Kicked from room: " << room_ptr->jid().toStdString()
-                    << ", by: " << jid.toStdString()
-                    << ", reason: " << reason.toStdString() << std::endl;
-                });
-                connect(room_ptr, &QXmppMucRoom::messageReceived,
-                        this, &EstablishXMPP::handleMucMessage);
-                connect(room_ptr, &QXmppMucRoom::joined, this,
-                        [this, player, board]() {
-                            std::cout << "Joined room: " << room_ptr->jid().toStdString();
-                            // currentLobby.room = room;
-                            std::cout << "room: " << room_ptr << std::endl;
-                            // std::cout << "currentLobby.room: " << currentLobby.room << std::endl << std::flush;
-                            if(room_ptr->isJoined()) {
-                                std::cout << "STILL JOINED" << std::endl << std::flush;
-                            }
-                            emit gameInviteAccepted("Sender", currentLobby.player, board);
-                            room_ptr->sendMessage("THIS IS A TEST MESSAGE");
-                        });
             currentLobby.roomJid = roomJid;
             currentLobby.board = board;
             // currentLobby.player = player;
             currentLobby.isSender = true;
         }
 
-        else if(ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:inviteRejected") {
+        else if (ext.tagName() == "mankala" &&
+                 ext.attribute("xmlns") == "urn:xmpp:mankala:inviteRejected") {
             QXmppElement playerElem = ext.firstChildElement("player");
             QString player;
             if (!playerElem.isNull()) {
@@ -262,10 +276,14 @@ void EstablishXMPP::handleMessage(const QXmppMessage &msg) {
     }
 }
 
-void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString& to, const QString& player, const QString& board) {
+void EstablishXMPP::sendInviteResponse(const QString& responseMsg,
+                                       const QString& to, const QString& player,
+                                       const QString& board) {
     QXmppMessage response;
     std::cout << "Sending response" << std::endl;
-    std::cout << "To: " << to.toStdString() << " " << "Response: " << responseMsg.toStdString() << " " << "Player: " << player.toStdString() << std::endl;
+    std::cout << "To: " << to.toStdString() << " "
+              << "Response: " << responseMsg.toStdString() << " "
+              << "Player: " << player.toStdString() << std::endl;
     response.setTo(to);
     response.setType(QXmppMessage::Normal);
     QXmppElement ext;
@@ -287,15 +305,16 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
     boardElem.setValue(board);
     ext.appendChild(boardElem);
     response.setBody("GAME INVITE RESPONSE");
-    if(responseMsg == "Accept Invite") {
+    if (responseMsg == "Accept Invite") {
         ext.setAttribute("xmlns", "urn:xmpp:mankala:inviteAccepted");
         response.setExtensions(QXmppElementList() << ext);
         if (response.extensions().isEmpty()) {
             std::cout << "FALLBACK";
         }
         m_client->sendPacket(response);
-        std::cout << "Accepted Invite -> Response Sent" << std::endl << std::flush;
-        QXmppMucRoom *room = m_mucManager->addRoom(roomJid);
+        std::cout << "Accepted Invite -> Response Sent" << std::endl
+                  << std::flush;
+        QXmppMucRoom* room = m_mucManager->addRoom(roomJid);
         room->setNickName(player);
         room->join();
         connect(room, &QXmppMucRoom::joined, this,
@@ -303,17 +322,18 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
                     std::cout << "Joined room: " << room->jid().toStdString();
                     currentLobby.room = room;
                     std::cout << "room: " << room << std::endl;
-                    std::cout << "currentLobby.room: " << currentLobby.room << std::endl << std::flush;
-                    connect(room, &QXmppMucRoom::messageReceived,
-                            this, &EstablishXMPP::handleMucMessage);
+                    std::cout << "currentLobby.room: " << currentLobby.room
+                              << std::endl
+                              << std::flush;
+                    connect(room, &QXmppMucRoom::messageReceived, this,
+                            &EstablishXMPP::handleMucMessage);
                     emit gameInviteAccepted("Receiver", player, board);
                 });
         currentLobby.roomJid = roomJid;
         currentLobby.board = board;
         currentLobby.player = player;
         currentLobby.isSender = true;
-    }
-    else if(responseMsg == "Reject Invite") {
+    } else if (responseMsg == "Reject Invite") {
         ext.setAttribute("xmlns", "urn:xmpp:mankala:inviteRejected");
         response.setExtensions(QXmppElementList() << ext);
         m_client->sendPacket(response);
@@ -323,48 +343,45 @@ void EstablishXMPP::sendInviteResponse(const QString& responseMsg, const QString
     // emit gameInviteAccepted("Receiver", player);
 }
 
-void EstablishXMPP::handleMucMessage(const QXmppMessage &msg) {
-    std::cout << "LIVE MUC MESSAGE from: "
-              << msg.from().toStdString()
-              << " body: " << msg.body().toStdString()
-              << std::endl;
-    std::cout << "MSG BODY IN INT: " << msg.body().toInt() << std::endl << std::flush;
+void EstablishXMPP::handleMucMessage(const QXmppMessage& msg) {
+    std::cout << "LIVE MUC MESSAGE from: " << msg.from().toStdString()
+              << " body: " << msg.body().toStdString() << std::endl;
+    std::cout << "MSG BODY IN INT: " << msg.body().toInt() << std::endl
+              << std::flush;
     std::cout << "MSG COUNTER: " << messageCounter << std::endl << std::flush;
-    for (const QXmppElement &ext : msg.extensions()) {
-        if (ext.tagName() == "mankala" && ext.attribute("xmlns") == "urn:xmpp:mankala:gameMove")
-        {
+    for (const QXmppElement& ext : msg.extensions()) {
+        if (ext.tagName() == "mankala" &&
+            ext.attribute("xmlns") == "urn:xmpp:mankala:gameMove") {
             QXmppElement moveIndexElem = ext.firstChildElement("index");
             QString moveIndex;
             if (!moveIndexElem.isNull()) {
                 moveIndex = moveIndexElem.value();
             }
             int move = msg.body().toInt();
-            if(messageCounter + 1 == moveIndex.toInt()) {
+            if (messageCounter + 1 == moveIndex.toInt()) {
                 std::cout << "A valid move has been received" << std::endl;
                 messageCounter++;
                 myTurn = true;
                 QString player;
-                if(currentLobby.player == "Player 1") {
+                if (currentLobby.player == "Player 1") {
                     player = "Player 2";
-                }
-                else if(currentLobby.player == "Player 2") {
+                } else if (currentLobby.player == "Player 2") {
                     player = "Player 1";
                 }
                 emit gameMoveReceived(move, player);
-            }
-            else {
+            } else {
                 std::cout << "Same Move echoed" << std::endl;
-
             }
         }
     }
 }
 
-void EstablishXMPP::sendGameMove(const QString &player, const QString &msgBody) {
+void EstablishXMPP::sendGameMove(const QString& player,
+                                 const QString& msgBody) {
     // std::cout << "INSIDE sendGameMove" << std::endl << std::flush;
     std::cout << "Room: " << &room_ptr << std::endl << std::flush;
     // bool isTurn = checkTurn(player);
-    if ( myTurn || (player == "Player 1" && messageCounter == 0)) {
+    if (myTurn || (player == "Player 1" && messageCounter == 0)) {
         // room_ptr->sendMessage(msgBody);
         QXmppMessage move;
         move.setTo(currentLobby.roomJid);
@@ -372,7 +389,7 @@ void EstablishXMPP::sendGameMove(const QString &player, const QString &msgBody) 
         move.setBody(msgBody);
         QXmppElement ext;
         ext.setTagName("mankala");
-        ext.setAttribute("xmlns","urn:xmpp:mankala:gameMove");
+        ext.setAttribute("xmlns", "urn:xmpp:mankala:gameMove");
         QXmppElement moveIndex;
         moveIndex.setTagName("index");
         messageCounter++;
@@ -383,9 +400,11 @@ void EstablishXMPP::sendGameMove(const QString &player, const QString &msgBody) 
         m_client->sendPacket(move);
         myTurn = false;
         emit gameMoveSent(msgBody.toInt(), player);
-        std::cout << player.toStdString() << "-" << "sent: " << msgBody.toStdString() << std::endl;
+        std::cout << player.toStdString() << "-"
+                  << "sent: " << msgBody.toStdString() << std::endl;
     } else {
-        std::cout << player.toStdString() << "tried to send, but it’s not their turn!" << std::endl;
+        std::cout << player.toStdString()
+                  << "tried to send, but it’s not their turn!" << std::endl;
         emit notMyTurn();
     }
 }
@@ -393,4 +412,3 @@ void EstablishXMPP::sendGameMove(const QString &player, const QString &msgBody) 
 // bool EstablishXMPP::checkTurn(const QString &player) {
 //     return true;
 // }
-
