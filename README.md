@@ -18,4 +18,4 @@ MankalaNextGen is a modern, Qt-based application for playing various Mankala (Ma
 
 ## Setup
 
-To set up and build the project, please refer to [SETUP.md](SETUP.md).s
+To set up and build the project, please refer to [SETUP.md](SETUP.md).
