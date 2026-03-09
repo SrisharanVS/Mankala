@@ -19,7 +19,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(ECM 6.0 REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Quick Multimedia)
+
+find_package(KF6 REQUIRED COMPONENTS I18n Kirigami)
 
 find_package(KF6 REQUIRED COMPONENTS I18n Kirigami)
 
@@ -58,6 +60,7 @@ target_link_libraries(MankalaNextGen
 
         KF6::I18n
         KF6::Kirigami
+        Qt6::Multimedia
         MankalaEngine::MankalaEngine
 )
 
