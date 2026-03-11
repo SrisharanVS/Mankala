@@ -286,36 +286,31 @@ private:
     }
 };
 
-class MousePressEventFilter2 : public QObject
-{
+class MousePressEventFilter2 : public QObject {
     Q_OBJECT
-public:
-    MousePressEventFilter2(AudioController *controller, QObject *parent = nullptr)
-        : QObject(parent)
-        , m_controller(controller)
-    {
-    }
+  public:
+    MousePressEventFilter2(AudioController* controller,
+                           QObject* parent = nullptr)
+        : QObject(parent), m_controller(controller) {}
 
-protected:
-    bool eventFilter(QObject *obj, QEvent *event) override
-    {
+  protected:
+    bool eventFilter(QObject* obj, QEvent* event) override {
         if (event->type() == QEvent::MouseButtonPress) {
             m_controller->triggerClick();
         }
         return QObject::eventFilter(obj, event);
     }
 
-private:
-    AudioController *m_controller;
+  private:
+    AudioController* m_controller;
 };
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
     // Force basic render loop. On Linux systems with fallback/software drivers
     // (MESA/ZINK/EGL warnings), the default "threaded" render loop aggressively
     // starves the CPU/GPU bus, causing audio stuttering/breaking that magically
-    // disappears when the window is minimized (since minimizing stops
-    // rendering). This forces single-threaded, cooperative rendering.
+    // disappears when the window is minimized (since minimizing stops rendering).
+    // This forces single-threaded, cooperative rendering.
     qputenv("QSG_RENDER_LOOP", "basic");
 
     // Slightly increase PulseAudio buffer latency to prevent buffer under-runs
@@ -324,32 +319,32 @@ int main(int argc, char *argv[])
 
     QGuiApplication app(argc, argv);
 
-    AudioController *audioCtrl = new AudioController(&app);
-    MousePressEventFilter2 *clickFilter = new MousePressEventFilter2(audioCtrl, &app);
+    AudioController* audioCtrl = new AudioController(&app);
+    MousePressEventFilter2* clickFilter =
+        new MousePressEventFilter2(audioCtrl, &app);
     app.installEventFilter(clickFilter);
 
     QQmlApplicationEngine engine;
-    qmlRegisterUncreatableMetaObject(MankalaEngineWrappers::staticMetaObject, "Mankala", 1, 0, "Enums", "Only enums");
+    qmlRegisterUncreatableMetaObject(MankalaEngineWrappers::staticMetaObject,
+                                     "Mankala", 1, 0, "Enums", "Only enums");
     // qmlRegisterType<Game>("Game", 1, 0, "Game");
     // qmlRegisterType<Game>("Game", 1, 0, "Game");
-    Game *game = new Game(); // dynamic allocation
+    Game* game = new Game(); // dynamic allocation
     engine.rootContext()->setContextProperty("game", game);
 #ifdef HAVE_QXMPP
     // qmlRegisterType<EstablishXMPP>("XMPP", 1, 0, "XMPP");
-    EstablishXMPP *xmpp = new EstablishXMPP();
+    EstablishXMPP* xmpp = new EstablishXMPP();
     engine.rootContext()->setContextProperty("xmpp", xmpp);
-    QObject::connect(xmpp, &EstablishXMPP::gameMoveReceived, game, &Game::applyXmppMove);
-    QObject::connect(xmpp, &EstablishXMPP::gameMoveSent, game, &Game::applyXmppMove);
+    QObject::connect(xmpp, &EstablishXMPP::gameMoveReceived, game,
+                     &Game::applyXmppMove);
+    QObject::connect(xmpp, &EstablishXMPP::gameMoveSent, game,
+                     &Game::applyXmppMove);
 #endif
-    engine.addImportPath(QString::fromStdString("%0/../components").arg(QGuiApplication::applicationDirPath()));
+    engine.addImportPath(QString::fromStdString("%0/../components")
+                             .arg(QGuiApplication::applicationDirPath()));
     QObject::connect(
-        &engine,
-        &QQmlApplicationEngine::objectCreationFailed,
-        &app,
-        []() {
-            QCoreApplication::exit(-1);
-        },
-        Qt::QueuedConnection);
+        &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+        []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.loadFromModule("app", "Main");
     return app.exec();
 }
