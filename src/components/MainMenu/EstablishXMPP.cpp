@@ -70,7 +70,7 @@ void EstablishXMPP::establishConnection(const QString& location, const QString& 
 
     // QString username = SettingsManager::getUsername();
     // QString passwd = SettingsManager::getPassword();
-    std::cout << "USER: " << username.toStdString() << " " << "PASSWD: " << passwd.toStdString() << std::endl;
+    std::cout << "USER: " << username.toStdString() << std::endl;
     config.setJid(username);
     config.setPassword(passwd);
     config.setResource("mankala");
