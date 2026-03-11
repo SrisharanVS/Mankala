@@ -17,7 +17,7 @@ include(ECMCoverageOption)
 include(CTest)
 enable_testing()
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Test)
+find_package(Qt6 REQUIRED COMPONENTS Quick Test Multimedia)
 
 find_package(KF6 REQUIRED COMPONENTS I18n Kirigami)
 
@@ -71,6 +71,7 @@ target_link_libraries(MankalaNextGen
         KF6::I18n
         KF6::Kirigami
         MankalaEngine::MankalaEngine
+        Qt6::Multimedia
 )
 
 if(HAVE_QXMPP)
