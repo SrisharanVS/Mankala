@@ -25,10 +25,11 @@
 #include <QtMath>
 #include <cstring>
 
-class AudioController : public QObject {
+class AudioController : public QObject
+{
     Q_OBJECT
 public:
-    AudioController(QObject* parent = nullptr)
+    AudioController(QObject *parent = nullptr)
         : QObject(parent)
     {
         QString musicDir = QCoreApplication::applicationDirPath() + "/music";
@@ -45,8 +46,9 @@ public:
             createWavFile(generateClick(), clickPath);
         }
 
-        // Use QSoundEffect for EVERYTHING to completely bypass FFmpeg/QMediaPlayer
-        // streaming bugs. This loads the 1MB WAV entirely into memory for flawless playback.
+        // Use QSoundEffect for EVERYTHING to completely bypass
+        // FFmpeg/QMediaPlayer streaming bugs. This loads the 1MB WAV entirely
+        // into memory for flawless playback.
         m_bgEffect = new QSoundEffect(this);
         m_bgEffect->setSource(QUrl::fromLocalFile(bgPath));
         m_bgEffect->setLoopCount(QSoundEffect::Infinite);
@@ -71,11 +73,11 @@ public slots:
     }
 
 private:
-    QSoundEffect* m_bgEffect;
-    QSoundEffect* m_clickEffect;
+    QSoundEffect *m_bgEffect;
+    QSoundEffect *m_clickEffect;
 
     // Helper: write a single 16-bit LE sample into a byte array
-    static void writeSample(QByteArray& buf, int index, double val)
+    static void writeSample(QByteArray &buf, int index, double val)
     {
         // Clamp strictly to [-1, 1]
         if (val > 1.0)
@@ -149,7 +151,7 @@ private:
 
             // Melody logic: strict sequencing with fast exponential decay
             // so we never have more than 2 notes overlapping at once
-            for (const Note& note : melody) {
+            for (const Note &note : melody) {
                 double dt = t - note.startTime;
                 if (dt >= 0.0 && dt < note.duration) {
                     // Smooth fade-in (20ms)
@@ -162,7 +164,8 @@ private:
                 }
             }
 
-            // Removed breathing modulation as it acts as an artificial low-frequency DC offset.
+            // Removed breathing modulation as it acts as an artificial
+            // low-frequency DC offset.
 
             // Long fade-in (2s) at start, short fade-out (0.5s) at end
             // for absolutely smooth startup and seamless loop transition
@@ -203,7 +206,7 @@ private:
         return pcm;
     }
 
-    void createWavFile(const QByteArray& pcmData, const QString& fileName)
+    void createWavFile(const QByteArray &pcmData, const QString &fileName)
     {
         QFile file(fileName);
         if (!file.open(QIODevice::WriteOnly))
@@ -277,23 +280,24 @@ private:
         header[42] = (dataSize >> 16) & 0xFF;
         header[43] = (dataSize >> 24) & 0xFF;
 
-        file.write(reinterpret_cast<const char*>(header), 44);
+        file.write(reinterpret_cast<const char *>(header), 44);
         file.write(pcmData);
         file.close();
     }
 };
 
-class MousePressEventFilter2 : public QObject {
+class MousePressEventFilter2 : public QObject
+{
     Q_OBJECT
 public:
-    MousePressEventFilter2(AudioController* controller, QObject* parent = nullptr)
+    MousePressEventFilter2(AudioController *controller, QObject *parent = nullptr)
         : QObject(parent)
         , m_controller(controller)
     {
     }
 
 protected:
-    bool eventFilter(QObject* obj, QEvent* event) override
+    bool eventFilter(QObject *obj, QEvent *event) override
     {
         if (event->type() == QEvent::MouseButtonPress) {
             m_controller->triggerClick();
@@ -302,16 +306,16 @@ protected:
     }
 
 private:
-    AudioController* m_controller;
+    AudioController *m_controller;
 };
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
     // Force basic render loop. On Linux systems with fallback/software drivers
     // (MESA/ZINK/EGL warnings), the default "threaded" render loop aggressively
     // starves the CPU/GPU bus, causing audio stuttering/breaking that magically
-    // disappears when the window is minimized (since minimizing stops rendering).
-    // This forces single-threaded, cooperative rendering.
+    // disappears when the window is minimized (since minimizing stops
+    // rendering). This forces single-threaded, cooperative rendering.
     qputenv("QSG_RENDER_LOOP", "basic");
 
     // Slightly increase PulseAudio buffer latency to prevent buffer under-runs
@@ -320,31 +324,32 @@ int main(int argc, char* argv[])
 
     QGuiApplication app(argc, argv);
 
-    AudioController* audioCtrl = new AudioController(&app);
-    MousePressEventFilter2* clickFilter = new MousePressEventFilter2(audioCtrl, &app);
+    AudioController *audioCtrl = new AudioController(&app);
+    MousePressEventFilter2 *clickFilter = new MousePressEventFilter2(audioCtrl, &app);
     app.installEventFilter(clickFilter);
 
     QQmlApplicationEngine engine;
-    qmlRegisterUncreatableMetaObject(MankalaEngineWrappers::staticMetaObject,
-                                     "Mankala", 1, 0, "Enums", "Only enums");
+    qmlRegisterUncreatableMetaObject(MankalaEngineWrappers::staticMetaObject, "Mankala", 1, 0, "Enums", "Only enums");
     // qmlRegisterType<Game>("Game", 1, 0, "Game");
     // qmlRegisterType<Game>("Game", 1, 0, "Game");
-    Game* game = new Game(); // dynamic allocation
+    Game *game = new Game(); // dynamic allocation
     engine.rootContext()->setContextProperty("game", game);
 #ifdef HAVE_QXMPP
     // qmlRegisterType<EstablishXMPP>("XMPP", 1, 0, "XMPP");
-    EstablishXMPP* xmpp = new EstablishXMPP();
+    EstablishXMPP *xmpp = new EstablishXMPP();
     engine.rootContext()->setContextProperty("xmpp", xmpp);
-    QObject::connect(xmpp, &EstablishXMPP::gameMoveReceived, game,
-                     &Game::applyXmppMove);
-    QObject::connect(xmpp, &EstablishXMPP::gameMoveSent, game,
-                     &Game::applyXmppMove);
+    QObject::connect(xmpp, &EstablishXMPP::gameMoveReceived, game, &Game::applyXmppMove);
+    QObject::connect(xmpp, &EstablishXMPP::gameMoveSent, game, &Game::applyXmppMove);
 #endif
-    engine.addImportPath(QString::fromStdString("%0/../components")
-                             .arg(QGuiApplication::applicationDirPath()));
+    engine.addImportPath(QString::fromStdString("%0/../components").arg(QGuiApplication::applicationDirPath()));
     QObject::connect(
-        &engine, &QQmlApplicationEngine::objectCreationFailed, &app,
-        []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        []() {
+            QCoreApplication::exit(-1);
+        },
+        Qt::QueuedConnection);
     engine.loadFromModule("app", "Main");
     return app.exec();
 }
