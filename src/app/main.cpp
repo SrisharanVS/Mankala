@@ -25,11 +25,10 @@
 #include <QtMath>
 #include <cstring>
 
-class AudioController : public QObject
-{
+class AudioController : public QObject {
     Q_OBJECT
-public:
-    AudioController(QObject *parent = nullptr)
+  public:
+    AudioController(QObject* parent = nullptr)
         : QObject(parent)
     {
         QString musicDir = QCoreApplication::applicationDirPath() + "/music";
@@ -60,25 +59,21 @@ public:
         m_clickEffect->setVolume(1.0);
     }
 
-    ~AudioController()
-    {
-    }
+    ~AudioController() {}
 
-public slots:
-    void triggerClick()
-    {
+  public slots:
+    void triggerClick() {
         if (m_clickEffect) {
             m_clickEffect->play();
         }
     }
 
-private:
-    QSoundEffect *m_bgEffect;
-    QSoundEffect *m_clickEffect;
+  private:
+    QSoundEffect* m_bgEffect;
+    QSoundEffect* m_clickEffect;
 
     // Helper: write a single 16-bit LE sample into a byte array
-    static void writeSample(QByteArray &buf, int index, double val)
-    {
+    static void writeSample(QByteArray& buf, int index, double val) {
         // Clamp strictly to [-1, 1]
         if (val > 1.0)
             val = 1.0;
@@ -95,8 +90,7 @@ private:
         buf[index * 2 + 1] = static_cast<char>((s >> 8) & 0xFF);
     }
 
-    QByteArray generateBackground()
-    {
+    QByteArray generateBackground() {
         const int sampleRate = 44100;
         const int durationSecs = 16; // Longer loop = fewer loop boundaries
         const int numSamples = sampleRate * durationSecs;
@@ -106,9 +100,9 @@ private:
 
         // Frequencies that complete exact whole cycles in 16 seconds
         // (multiples of 0.0625 Hz) for perfectly seamless looping
-        const double f1 = 65.5; // ~C2 bass
-        const double f2 = 131.0; // ~C3
-        const double f3 = 196.0; // ~G3 fifth
+        const double f1 = 65.5;    // ~C2 bass
+        const double f2 = 131.0;   // ~C3
+        const double f3 = 196.0;   // ~G3 fifth
         const double f4 = 261.875; // ~C4 octave
 
         // Pentatonic melody sequence mapped across 16 seconds
@@ -151,7 +145,7 @@ private:
 
             // Melody logic: strict sequencing with fast exponential decay
             // so we never have more than 2 notes overlapping at once
-            for (const Note &note : melody) {
+            for (const Note& note : melody) {
                 double dt = t - note.startTime;
                 if (dt >= 0.0 && dt < note.duration) {
                     // Smooth fade-in (20ms)
@@ -181,8 +175,7 @@ private:
         return pcm;
     }
 
-    QByteArray generateClick()
-    {
+    QByteArray generateClick() {
         const int sampleRate = 44100;
         const double durationSecs = 0.12;
         const int numSamples = static_cast<int>(sampleRate * durationSecs);
@@ -206,8 +199,7 @@ private:
         return pcm;
     }
 
-    void createWavFile(const QByteArray &pcmData, const QString &fileName)
-    {
+    void createWavFile(const QByteArray& pcmData, const QString& fileName) {
         QFile file(fileName);
         if (!file.open(QIODevice::WriteOnly))
             return;
@@ -280,7 +272,7 @@ private:
         header[42] = (dataSize >> 16) & 0xFF;
         header[43] = (dataSize >> 24) & 0xFF;
 
-        file.write(reinterpret_cast<const char *>(header), 44);
+        file.write(reinterpret_cast<const char*>(header), 44);
         file.write(pcmData);
         file.close();
     }
@@ -309,8 +301,8 @@ int main(int argc, char* argv[]) {
     // Force basic render loop. On Linux systems with fallback/software drivers
     // (MESA/ZINK/EGL warnings), the default "threaded" render loop aggressively
     // starves the CPU/GPU bus, causing audio stuttering/breaking that magically
-    // disappears when the window is minimized (since minimizing stops rendering).
-    // This forces single-threaded, cooperative rendering.
+    // disappears when the window is minimized (since minimizing stops
+    // rendering). This forces single-threaded, cooperative rendering.
     qputenv("QSG_RENDER_LOOP", "basic");
 
     // Slightly increase PulseAudio buffer latency to prevent buffer under-runs
