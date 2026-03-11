@@ -7,7 +7,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Settings 1.0
+
 import org.kde.kirigami as Kirigami
 
 Rectangle {

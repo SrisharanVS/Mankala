@@ -1,10 +1,16 @@
+/*
+    SPDX-FileCopyrightText: 2025 Srisharan V S<srisharan.psgtech@gmail.com>
+
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
 #include "SettingsManager.h"
 #include <iostream>
 
-SettingsManager::SettingsManager(QObject *parent)
-    : QObject(parent) {}
+SettingsManager::SettingsManager(QObject* parent) : QObject(parent) {}
 
-void SettingsManager::saveCredentials(const QString &username, const QString &password) {
+void SettingsManager::saveCredentials(const QString& username,
+                                      const QString& password) {
     QSettings settings("Mankala2", "App");
     settings.setValue("username", username);
     settings.setValue("password", password);
@@ -28,4 +34,3 @@ QString SettingsManager::getPassword() {
     QSettings settings("Mankala2", "App");
     return settings.value("password", "").toString();
 }
-

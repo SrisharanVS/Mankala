@@ -1,13 +1,19 @@
+/*
+    SPDX-FileCopyrightText: 2025 Srisharan V S<srisharan.psgtech@gmail.com>
+
+    SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
 #ifndef ESTABLISH_XMPP_H
 #define ESTABLISH_XMPP_H
 
+#include "SettingsManager.h"
 #include <QObject>
 #include <QSettings>
-#include <QXmppQt6/QXmppClient.h>
-#include <QXmppQt6/QXmppLogger.h>
-#include "SettingsManager.h"
 #include <QXmppMessageReceiptManager.h>
 #include <QXmppMucManager.h>
+#include <QXmppQt6/QXmppClient.h>
+#include <QXmppQt6/QXmppLogger.h>
 
 struct Lobby {
     QString roomJid = "-1";
@@ -17,27 +23,33 @@ struct Lobby {
     bool isSender;
 };
 
-class EstablishXMPP : public QObject
-{
+class EstablishXMPP : public QObject {
     Q_OBJECT
   public:
-    explicit EstablishXMPP(QObject *parent = nullptr);
-    Q_INVOKABLE void establishConnection(const QString &location, const QString& username, const QString& passwd);
-    void setLocation(const QString &location);
-    Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player, const QString& board);
-    void handleMessage(const QXmppMessage &message);
-    Q_INVOKABLE void sendInviteResponse(const QString& responseMsg, const QString& to, const QString& player, const QString& board);
+    explicit EstablishXMPP(QObject* parent = nullptr);
+    Q_INVOKABLE void establishConnection(const QString& location,
+                                         const QString& username,
+                                         const QString& passwd);
+    void setLocation(const QString& location);
+    Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player,
+                                    const QString& board);
+    void handleMessage(const QXmppMessage& message);
+    Q_INVOKABLE void sendInviteResponse(const QString& responseMsg,
+                                        const QString& to,
+                                        const QString& player,
+                                        const QString& board);
     QString generateJid(int length);
-    void handleMucMessage(const QXmppMessage &msg);
-    Q_INVOKABLE void sendGameMove(const QString &player, const QString &msgBody);
+    void handleMucMessage(const QXmppMessage& msg);
+    Q_INVOKABLE void sendGameMove(const QString& player,
+                                  const QString& msgBody);
     // Q_INVOKABLE bool checkTurn(const QString &player);
 
   private:
     QXmppConfiguration config;
-    QXmppClient *m_client;
+    QXmppClient* m_client;
     QString m_location;
     SettingsManager settings;
-    QXmppMucManager *m_mucManager;
+    QXmppMucManager* m_mucManager;
     Lobby currentLobby;
     QXmppMucRoom* room_ptr;
     int messageCounter = 0;
@@ -45,11 +57,13 @@ class EstablishXMPP : public QObject
     bool myTurn = false;
 
   signals:
-    void loginSucceeded(const QString &location);
-    void loginFailed(const QString &reason);
+    void loginSucceeded(const QString& location);
+    void loginFailed(const QString& reason);
     void gameInviteSent();
-    void gameInviteReceived(const QString& msg, const QString& gameId, const QString& player, const QString& board);
-    void gameInviteAccepted(const QString& party, const QString& player, const QString& board);
+    void gameInviteReceived(const QString& msg, const QString& gameId,
+                            const QString& player, const QString& board);
+    void gameInviteAccepted(const QString& party, const QString& player,
+                            const QString& board);
     void gameInviteRejected(const QString& party);
     void gameMoveReceived(const int move, const QString& player);
     void gameMoveSent(const int move, const QString& player);
