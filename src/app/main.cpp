@@ -28,9 +28,7 @@
 class AudioController : public QObject {
     Q_OBJECT
   public:
-    AudioController(QObject* parent = nullptr)
-        : QObject(parent)
-    {
+    AudioController(QObject* parent = nullptr) : QObject(parent) {
         QString musicDir = QCoreApplication::applicationDirPath() + "/music";
         QDir().mkpath(musicDir);
 
