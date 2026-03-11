@@ -6,11 +6,13 @@
 
 #include "../components/Game/Game.h"
 #include "../components/MainMenu/SettingsManager.h"
+#ifdef HAVE_QXMPP
 #include "../components/MainMenu/EstablishXMPP.h"
+#include <QXmppQt6/QXmppClient.h>
+#endif
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include <QXmppQt6/QXmppClient.h>
 #include <iostream>
 
 #include <QSoundEffect>
@@ -274,14 +276,15 @@ int main(int argc, char* argv[]) {
                                      "Mankala", 1, 0, "Enums", "Only enums");
     qmlRegisterType<SettingsManager>("Settings", 1, 0, "SettingsManager");
     Game *game = new Game();                  // dynamic allocation
-    EstablishXMPP *xmpp = new EstablishXMPP();
-
     engine.rootContext()->setContextProperty("game", game);
+#ifdef HAVE_QXMPP
+    EstablishXMPP *xmpp = new EstablishXMPP();
     engine.rootContext()->setContextProperty("xmpp", xmpp);
     QObject::connect(xmpp, &EstablishXMPP::gameMoveReceived,
                      game, &Game::applyXmppMove);
     QObject::connect(xmpp, &EstablishXMPP::gameMoveSent,
                      game, &Game::applyXmppMove);
+#endif
     engine.addImportPath(QString::fromStdString("%0/../components")
                              .arg(QGuiApplication::applicationDirPath()));
     QObject::connect(

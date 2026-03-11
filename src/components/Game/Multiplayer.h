@@ -1,5 +1,7 @@
 #include <QObject>
+#ifdef HAVE_QXMPP
 #include <QXmppStanza.h>
+#endif
 #include <QDomElement>
 
 class Multiplayer : public QObject {
