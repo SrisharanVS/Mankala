@@ -9,7 +9,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import GameWindow
-import Settings 1.0
+
 // import XMPP 1.0
 
 Rectangle {

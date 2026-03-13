@@ -2,6 +2,17 @@
 #
 #SPDX-License-Identifier: GPL-3.0-or-later
 
+set(MAINMENU_SOURCES
+    SettingsManager.cpp
+    SettingsManager.h
+)
+
+if(HAVE_QXMPP)
+    list(APPEND MAINMENU_SOURCES
+        EstablishXMPP.cpp
+        EstablishXMPP.h
+    )
+endif()
 
 qt_add_qml_module(
     MainMenu
@@ -13,18 +24,21 @@ qt_add_qml_module(
         GameInvitePopup.qml
         GameInviteReceivedPopup.qml
     SOURCES
-        EstablishXMPP.cpp
-        EstablishXMPP.h
-        SettingsManager.cpp
-        SettingsManager.h
+        ${MAINMENU_SOURCES}
 )
 
 target_link_libraries(
     MainMenu
     PRIVATE
     Game
-    QXmpp::QXmpp
     PUBLIC
     GameWindow
 )
 
+if(HAVE_QXMPP)
+    target_link_libraries(
+        MainMenu
+        PRIVATE
+        QXmpp::QXmpp
+    )
+endif()

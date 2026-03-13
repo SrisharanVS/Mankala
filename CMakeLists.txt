@@ -8,26 +8,38 @@ project(MankalaNextGen VERSION 0.1 LANGUAGES CXX)
 
 list(APPEND CMAKE_PREFIX_PATH "/usr/lib64/cmake")
 
-if(ANDROID)
-    set(MankalaEngine_DIR "./android-build/lib/cmake/mankalaengine")
-else()
-    set(MankalaEngine_DIR "./desktop-build/lib/cmake/mankalaengine")
-endif()
-
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(ECM 6.0 REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Multimedia)
+include(ECMCoverageOption)
+include(CTest)
+enable_testing()
+
+find_package(Qt6 REQUIRED COMPONENTS Quick Test Multimedia)
 
 find_package(KF6 REQUIRED COMPONENTS I18n Kirigami)
 
-find_package(KF6 REQUIRED COMPONENTS I18n Kirigami)
+# Build MankalaEngine as a subdirectory
+add_subdirectory(external/mankalaengine)
 
-find_package(MankalaEngine REQUIRED)
+# Add MankalaEngine tests (bypasses IS_PROJECT guard in engine CMakeLists)
+add_subdirectory(external/mankalaengine/test)
+# Create namespace alias so MankalaEngine::MankalaEngine works
+if(NOT TARGET MankalaEngine::MankalaEngine)
+    add_library(MankalaEngine::MankalaEngine ALIAS MankalaEngine)
+endif()
 
-find_package(QXmppQt6 REQUIRED)
+# QXmpp is optional — not available in all CI environments
+find_package(QXmppQt6 QUIET)
+if(QXmppQt6_FOUND)
+    set(HAVE_QXMPP TRUE)
+    add_definitions(-DHAVE_QXMPP)
+else()
+    set(HAVE_QXMPP FALSE)
+    message(STATUS "QXmppQt6 not found — XMPP multiplayer features will be disabled")
+endif()
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -56,13 +68,18 @@ qt_add_resources(MankalaNextGen
 
 target_link_libraries(MankalaNextGen
     PRIVATE
-        QXmpp::QXmpp
-
         KF6::I18n
         KF6::Kirigami
-        Qt6::Multimedia
         MankalaEngine::MankalaEngine
+        Qt6::Multimedia
 )
+
+if(HAVE_QXMPP)
+    target_link_libraries(MankalaNextGen
+        PRIVATE
+            QXmpp::QXmpp
+    )
+endif()
 
 include(GNUInstallDirs)
 install(TARGETS MankalaNextGen
@@ -70,3 +87,4 @@ install(TARGETS MankalaNextGen
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+

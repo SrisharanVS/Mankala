@@ -3,13 +3,22 @@
 # SPDX-License-Identifier: CC0-1.0
 
 Dependencies:
- - 'on': ['@all']
-   'require':
-    'frameworks/extra-cmake-modules': '@latest-kf6'
+  - 'on': ['@all']
+    'require':
+      'frameworks/extra-cmake-modules': '@latest-kf6'
+      'frameworks/ki18n': '@latest-kf6'
+      'frameworks/kirigami': '@latest-kf6'
 
 Options:
- setup-x-environment: false
- setup-dbus-session: false
- require-passing-tests-on: ['@all']
- run-cppcheck: true
- cppcheck-arguments: '--check-level=exhaustive --enable=warning,style,performance'
+  setup-x-environment: true
+  setup-dbus-session: true
+  cmake-options: '-DBUILD_TESTING=ON'
+  run-tests: true
+  force-inject-asan: true
+  tests-load-sensitive: true
+  per-test-timeout: 120
+  require-passing-tests-on: ['Linux']
+  run-cppcheck: true
+  cppcheck-arguments: '--check-level=exhaustive --enable=warning,style,performance'
+  cppcheck-ignore-files:
+    - external/mankalaengine/
