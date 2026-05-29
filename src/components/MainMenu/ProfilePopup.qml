@@ -287,7 +287,7 @@ Rectangle {
                             ComboBox {
                                 id: serverCombo
                                 Layout.preferredWidth: 250
-                                model: ["jabber.fr"]
+                                model: ["jabber.fr", "yax.im", "xmpp.earth"]
                                 font.pixelSize: 16
                                 background: Rectangle {
                                     color: Kirigami.Theme.alternateBackgroundColor
