@@ -19,7 +19,7 @@
 #include <iostream>
 
 EstablishXMPP::EstablishXMPP(QObject* parent)
-    : QObject(parent), room_ptr(nullptr) {
+    : QObject(parent), room_ptr(nullptr), m_regClient(nullptr) {
     m_client = new QXmppClient(this);
     auto* receipts = m_client->findExtension<QXmppMessageReceiptManager>();
     if (!receipts) {
@@ -88,6 +88,91 @@ void EstablishXMPP::establishConnection(const QString& location,
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
     m_client->connectToServer(config);
+}
+
+void EstablishXMPP::registerAccount(const QString& server, const QString& username, const QString& passwd) {
+    m_regUsername = username;
+    m_regPassword = passwd;
+    m_regServer = server;
+
+    if (m_regClient) {
+        m_regClient->disconnectFromServer();
+        m_regClient->deleteLater();
+    }
+
+    m_regClient = new QXmppClient(this);
+    m_regManager = new QXmppRegistrationManager;
+    m_regClient->addExtension(m_regManager);
+    m_regManager->setRegisterOnConnectEnabled(true);
+    m_regClient->logger()->setLoggingType(QXmppLogger::NoLogging);
+
+    connect(m_regManager, &QXmppRegistrationManager::registrationFormReceived, this, [this](const QXmppRegisterIq &iq) {
+        QXmppRegisterIq filledForm;
+        filledForm.setType(QXmppIq::Set);
+        filledForm.setUsername(m_regUsername);
+        filledForm.setPassword(m_regPassword);
+
+        if (!iq.form().isNull()) {
+            QXmppDataForm form = iq.form();
+            form.setType(QXmppDataForm::Submit);
+            for (int i = 0; i < form.fields().size(); i++) {
+                QXmppDataForm::Field field = form.fields().at(i);
+                if (field.key() == "username") {
+                    field.setValue(m_regUsername);
+                    form.fields()[i] = field;
+                } else if (field.key() == "password") {
+                    field.setValue(m_regPassword);
+                    form.fields()[i] = field;
+                }
+            }
+            m_regManager->setRegistrationFormToSend(form);
+        } else {
+            m_regManager->setRegistrationFormToSend(filledForm);
+        }
+        m_regManager->sendCachedRegistrationForm();
+    });
+
+    connect(m_regManager, &QXmppRegistrationManager::registrationSucceeded, this, [this]() {
+        std::cout << "Registration succeeded for: " << m_regUsername.toStdString() << "@" << m_regServer.toStdString() << std::endl;
+        m_regClient->disconnectFromServer();
+        emit registrationSucceeded();
+    });
+
+    connect(m_regManager, &QXmppRegistrationManager::registrationFailed, this, [this](const QXmppStanza::Error &error) {
+        std::cout << "Registration failed: " << error.text().toStdString() << std::endl;
+        m_regClient->disconnectFromServer();
+        QString reason = error.text();
+        if (reason.isEmpty()) {
+            if (error.condition() == QXmppStanza::Error::Conflict) {
+                reason = "Username already exists";
+            } else if (error.condition() == QXmppStanza::Error::NotAcceptable) {
+                reason = "Required information missing or password too weak";
+            } else if (error.condition() == QXmppStanza::Error::FeatureNotImplemented) {
+                reason = "Server does not support in-band registration";
+            } else {
+                reason = "Registration failed";
+            }
+        }
+        emit registrationFailed(reason);
+    });
+
+    connect(m_regClient, &QXmppClient::error, this, [this](QXmppClient::Error err) {
+        Q_UNUSED(err);
+        m_regClient->disconnectFromServer();
+        emit registrationFailed("Connection error during registration");
+    });
+
+    QXmppConfiguration regConfig;
+    regConfig.setDomain(server);
+    regConfig.setIgnoreSslErrors(true);
+    m_regClient->connectToServer(regConfig);
+}
+
+void EstablishXMPP::logout() {
+    m_client->disconnectFromServer();
+    settings.saveCredentials("", "");
+    emit loggedOut();
+    std::cout << "Logged out and credentials cleared" << std::endl;
 }
 
 void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player,

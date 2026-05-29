@@ -14,6 +14,7 @@
 #include <QXmppMucManager.h>
 #include <QXmppQt6/QXmppClient.h>
 #include <QXmppQt6/QXmppLogger.h>
+#include <QXmppRegistrationManager.h>
 
 struct Lobby {
     QString roomJid = "-1";
@@ -30,6 +31,10 @@ class EstablishXMPP : public QObject {
     Q_INVOKABLE void establishConnection(const QString& location,
                                          const QString& username,
                                          const QString& passwd);
+    Q_INVOKABLE void registerAccount(const QString& server,
+                                     const QString& username,
+                                     const QString& passwd);
+    Q_INVOKABLE void logout();
     void setLocation(const QString& location);
     Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player,
                                     const QString& board);
@@ -50,15 +55,23 @@ class EstablishXMPP : public QObject {
     QString m_location;
     SettingsManager settings;
     QXmppMucManager* m_mucManager;
+    QXmppRegistrationManager* m_regManager;
+    QXmppClient* m_regClient;
     Lobby currentLobby;
     QXmppMucRoom* room_ptr;
     int messageCounter = 0;
     int previousMoveIndex = 0;
     bool myTurn = false;
+    QString m_regUsername;
+    QString m_regPassword;
+    QString m_regServer;
 
   signals:
     void loginSucceeded(const QString& location);
     void loginFailed(const QString& reason);
+    void loggedOut();
+    void registrationSucceeded();
+    void registrationFailed(const QString& reason);
     void gameInviteSent();
     void gameInviteReceived(const QString& msg, const QString& gameId,
                             const QString& player, const QString& board);
