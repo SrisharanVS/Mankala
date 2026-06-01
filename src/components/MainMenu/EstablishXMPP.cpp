@@ -19,7 +19,7 @@
 #include <iostream>
 
 EstablishXMPP::EstablishXMPP(QObject* parent)
-    : QObject(parent), room_ptr(nullptr), m_regClient(nullptr) {
+    : QObject(parent), room_ptr(nullptr), m_regClient(nullptr), m_complianceClient(nullptr) {
     m_client = new QXmppClient(this);
     auto* receipts = m_client->findExtension<QXmppMessageReceiptManager>();
     if (!receipts) {
@@ -173,6 +173,160 @@ void EstablishXMPP::logout() {
     settings.saveCredentials("", "");
     emit loggedOut();
     std::cout << "Logged out and credentials cleared" << std::endl;
+}
+
+void EstablishXMPP::checkCompliance(const QString& username, const QString& passwd) {
+    m_pendingLoginUsername = username;
+    m_pendingLoginPassword = passwd;
+    m_compMucFound = false;
+    m_compPepFound = false;
+    m_compMamFound = false;
+    m_compServerInfoDone = false;
+    m_compUserInfoDone = false;
+    m_compItemsDone = false;
+    m_compPendingItemQueries = 0;
+    m_compFinalized = false;
+
+    QString domain = username.section('@', 1);
+    QString bareJid = username;
+    if (bareJid.contains('/')) {
+        bareJid = bareJid.section('/', 0, 0);
+        domain = domain.section('/', 0, 0);
+    }
+    if (domain.isEmpty()) {
+        emit complianceCheckError("Invalid JID: cannot determine server domain");
+        return;
+    }
+
+    if (m_complianceClient) {
+        m_complianceClient->disconnectFromServer();
+        m_complianceClient->deleteLater();
+    }
+
+    m_complianceClient = new QXmppClient(this);
+    m_complianceClient->logger()->setLoggingType(QXmppLogger::NoLogging);
+
+    auto *discoManager = m_complianceClient->findExtension<QXmppDiscoveryManager>();
+    if (!discoManager) {
+        discoManager = new QXmppDiscoveryManager;
+        m_complianceClient->addExtension(discoManager);
+    }
+
+    connect(m_complianceClient, &QXmppClient::connected, this, [this, discoManager, domain, bareJid]() {
+        std::cout << "Compliance: connected. Querying " << domain.toStdString() << " and " << bareJid.toStdString() << std::endl;
+        discoManager->requestInfo(domain);
+        discoManager->requestItems(domain);
+        discoManager->requestInfo(bareJid);
+    });
+
+    connect(discoManager, &QXmppDiscoveryManager::infoReceived, this, [this, domain, bareJid, discoManager](const QXmppDiscoveryIq &iq) {
+        QString from = iq.from();
+        QStringList features = iq.features();
+        QList<QXmppDiscoveryIq::Identity> identities = iq.identities();
+
+        std::cout << "Compliance: disco#info from " << from.toStdString() << " (" << features.size() << " features)" << std::endl;
+
+        for (const auto &feature : features) {
+            if (feature == "http://jabber.org/protocol/muc") {
+                m_compMucFound = true;
+            }
+            if (feature == "urn:xmpp:mam:2" || feature == "urn:xmpp:mam:1") {
+                m_compMamFound = true;
+            }
+            if (feature == "http://jabber.org/protocol/pubsub#publish") {
+                m_compPepFound = true;
+            }
+        }
+
+        for (const auto &identity : identities) {
+            if (identity.category() == "pubsub" && identity.type() == "pep") {
+                m_compPepFound = true;
+            }
+            if (identity.category() == "conference" && identity.type() == "text") {
+                m_compMucFound = true;
+            }
+        }
+
+        if (from == domain || from.isEmpty()) {
+            m_compServerInfoDone = true;
+        } else if (from == bareJid) {
+            m_compUserInfoDone = true;
+        } else {
+            m_compPendingItemQueries--;
+        }
+
+        finalizeCompliance();
+    });
+
+    connect(discoManager, &QXmppDiscoveryManager::itemsReceived, this, [this, discoManager](const QXmppDiscoveryIq &iq) {
+        QList<QXmppDiscoveryIq::Item> items = iq.items();
+        std::cout << "Compliance: disco#items returned " << items.size() << " services" << std::endl;
+
+        m_compPendingItemQueries = items.size();
+
+        if (items.isEmpty()) {
+            m_compItemsDone = true;
+            finalizeCompliance();
+            return;
+        }
+
+        for (const auto &item : items) {
+            std::cout << "Compliance: querying sub-service " << item.jid().toStdString() << std::endl;
+            discoManager->requestInfo(item.jid());
+        }
+
+        m_compItemsDone = true;
+    });
+
+    connect(m_complianceClient, &QXmppClient::error, this, [this](QXmppClient::Error err) {
+        Q_UNUSED(err);
+        if (!m_compFinalized) {
+            m_compFinalized = true;
+            emit complianceCheckError("Could not connect to server for compliance check");
+            m_complianceClient->disconnectFromServer();
+        }
+    });
+
+    QTimer::singleShot(10000, this, [this]() {
+        if (m_complianceClient && !m_compFinalized) {
+            std::cout << "Compliance: timeout, finalizing with current results" << std::endl;
+            m_compServerInfoDone = true;
+            m_compUserInfoDone = true;
+            m_compItemsDone = true;
+            m_compPendingItemQueries = 0;
+            finalizeCompliance();
+        }
+    });
+
+    QXmppConfiguration compConfig;
+    compConfig.setJid(username);
+    compConfig.setPassword(passwd);
+    compConfig.setResource("compliance-check");
+    compConfig.setIgnoreSslErrors(true);
+    m_complianceClient->connectToServer(compConfig);
+}
+
+void EstablishXMPP::finalizeCompliance() {
+    if (m_compFinalized) return;
+    if (!m_compServerInfoDone) return;
+    if (!m_compUserInfoDone) return;
+    if (!m_compItemsDone) return;
+    if (m_compPendingItemQueries > 0) return;
+
+    m_compFinalized = true;
+
+    emit complianceCheckResult("XEP-0045", "Multi-User Chat", m_compMucFound);
+    emit complianceCheckResult("XEP-0163", "Personal Eventing Protocol", m_compPepFound);
+    emit complianceCheckResult("XEP-0313", "Message Archive Management", m_compMamFound);
+
+    bool allPassed = m_compMucFound && m_compPepFound && m_compMamFound;
+    emit complianceCheckComplete(allPassed);
+
+    std::cout << "Compliance: MUC=" << m_compMucFound << " PEP=" << m_compPepFound << " MAM=" << m_compMamFound << std::endl;
+
+    if (m_complianceClient) {
+        m_complianceClient->disconnectFromServer();
+    }
 }
 
 void EstablishXMPP::sendGameInvite(const QString& toJid, const QString& player,

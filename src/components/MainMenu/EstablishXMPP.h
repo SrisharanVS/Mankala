@@ -15,6 +15,8 @@
 #include <QXmppQt6/QXmppClient.h>
 #include <QXmppQt6/QXmppLogger.h>
 #include <QXmppRegistrationManager.h>
+#include <QXmppDiscoveryManager.h>
+#include <QXmppDiscoveryIq.h>
 
 struct Lobby {
     QString roomJid = "-1";
@@ -35,6 +37,8 @@ class EstablishXMPP : public QObject {
                                      const QString& username,
                                      const QString& passwd);
     Q_INVOKABLE void logout();
+    Q_INVOKABLE void checkCompliance(const QString& username, const QString& passwd);
+    void finalizeCompliance();
     void setLocation(const QString& location);
     Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player,
                                     const QString& board);
@@ -57,6 +61,7 @@ class EstablishXMPP : public QObject {
     QXmppMucManager* m_mucManager;
     QXmppRegistrationManager* m_regManager;
     QXmppClient* m_regClient;
+    QXmppClient* m_complianceClient;
     Lobby currentLobby;
     QXmppMucRoom* room_ptr;
     int messageCounter = 0;
@@ -65,6 +70,16 @@ class EstablishXMPP : public QObject {
     QString m_regUsername;
     QString m_regPassword;
     QString m_regServer;
+    QString m_pendingLoginUsername;
+    QString m_pendingLoginPassword;
+    bool m_compMucFound;
+    bool m_compPepFound;
+    bool m_compMamFound;
+    bool m_compServerInfoDone;
+    bool m_compUserInfoDone;
+    bool m_compItemsDone;
+    int m_compPendingItemQueries;
+    bool m_compFinalized;
 
   signals:
     void loginSucceeded(const QString& location);
@@ -72,6 +87,9 @@ class EstablishXMPP : public QObject {
     void loggedOut();
     void registrationSucceeded();
     void registrationFailed(const QString& reason);
+    void complianceCheckResult(const QString& xepId, const QString& xepName, bool passed);
+    void complianceCheckComplete(bool allPassed);
+    void complianceCheckError(const QString& reason);
     void gameInviteSent();
     void gameInviteReceived(const QString& msg, const QString& gameId,
                             const QString& player, const QString& board);

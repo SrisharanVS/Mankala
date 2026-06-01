@@ -16,6 +16,9 @@ Rectangle {
     color: "#80000000"
 
     property int currentTab: 0
+    property bool complianceChecking: false
+    property bool complianceAllPassed: false
+    property var complianceResults: []
 
     SettingsManager {
         id: settings
@@ -39,6 +42,7 @@ Rectangle {
         radius: 20
         border.color: Kirigami.Theme.highlightColor
         border.width: 3
+        clip: true
         
         MouseArea {
             anchors.fill: parent
@@ -233,22 +237,32 @@ Rectangle {
                             
                             Button {
                                 anchors.centerIn: parent
+                                enabled: !complianceChecking
                                 contentItem: Text {
-                                    text: "Sign In"
+                                    text: complianceChecking ? "Checking..." : "Sign In"
                                     font.pixelSize: 20
                                     font.bold: true
                                     color: Kirigami.Theme.textColor
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
+                                    opacity: complianceChecking ? 0.5 : 1.0
                                 }
                                 background: Rectangle {
                                     color: "#fbc02d"
                                     radius: 10
                                     border.color: "black"
                                     border.width: 1
+                                    opacity: complianceChecking ? 0.5 : 1.0
                                 }
                                 onClicked: {
-                                    xmpp.establishConnection("fromProfile", loginUsername.text, loginPasswd.text);
+                                    if (loginUsername.text === "" || loginPasswd.text === "") {
+                                        return
+                                    }
+                                    complianceResults = []
+                                    complianceAllPassed = false
+                                    complianceChecking = true
+                                    notificationPanel.visible = true
+                                    xmpp.checkCompliance(loginUsername.text, loginPasswd.text)
                                 }
                             }
                         }
@@ -463,6 +477,112 @@ Rectangle {
                 }
             }
         }
+
+        Column {
+            id: notificationPanel
+            visible: false
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.bottomMargin: 25
+            anchors.rightMargin: 25
+            spacing: 10
+            z: 100
+            width: 380
+
+            Rectangle {
+                width: parent.width
+                height: 50
+                radius: 8
+                color: Kirigami.Theme.highlightColor
+
+                Text {
+                    text: "XMPP Compliance Check"
+                    font.pixelSize: 18
+                    font.bold: true
+                    color: "white"
+                    anchors.centerIn: parent
+                }
+            }
+
+            Repeater {
+                model: complianceResults
+
+                Rectangle {
+                    width: notificationPanel.width
+                    height: 60
+                    radius: 8
+                    color: modelData.passed ? "#2E7D32" : "#C62828"
+
+                    Row {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 12
+
+                        Text {
+                            text: modelData.passed ? "✓" : "✕"
+                            font.pixelSize: 26
+                            font.bold: true
+                            color: "white"
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
+
+                            Text {
+                                text: modelData.xepId
+                                font.pixelSize: 16
+                                font.bold: true
+                                color: "white"
+                            }
+
+                            Text {
+                                text: modelData.xepName
+                                font.pixelSize: 14
+                                color: "#FFFFFFCC"
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 65
+                radius: 8
+                visible: !complianceChecking && complianceResults.length > 0
+                color: complianceAllPassed ? "#1B5E20" : "#B71C1C"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 4
+
+                    Text {
+                        text: complianceAllPassed ? "All checks passed!" : "Compliance check failed!"
+                        font.pixelSize: 16
+                        font.bold: true
+                        color: "white"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+
+                    Text {
+                        text: complianceAllPassed ? "Logging in..." : "Use another XMPP server."
+                        font.pixelSize: 14
+                        color: "#FFFFFFCC"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                }
+            }
+        }
+    }
+
+    Timer {
+        id: hideNotifTimer
+        interval: 8000
+        onTriggered: {
+            notificationPanel.visible = false
+        }
     }
 
     Connections {
@@ -477,6 +597,31 @@ Rectangle {
         }
         function onLoggedOut() {
             currentTab = 0
+        }
+        function onComplianceCheckResult(xepId, xepName, passed) {
+            var newResults = complianceResults.slice()
+            newResults.push({ "xepId": xepId, "xepName": xepName, "passed": passed })
+            complianceResults = newResults
+        }
+        function onComplianceCheckComplete(allPassed) {
+            complianceChecking = false
+            complianceAllPassed = allPassed
+            if (allPassed) {
+                xmpp.establishConnection("fromProfile", loginUsername.text, loginPasswd.text)
+                hideNotifTimer.interval = 8000
+                hideNotifTimer.start()
+            } else {
+                hideNotifTimer.interval = 12000
+                hideNotifTimer.start()
+            }
+        }
+        function onComplianceCheckError(reason) {
+            complianceChecking = false
+            var newResults = complianceResults.slice()
+            newResults.push({ "xepId": "Error", "xepName": reason, "passed": false })
+            complianceResults = newResults
+            hideNotifTimer.interval = 12000
+            hideNotifTimer.start()
         }
     }
 } 
