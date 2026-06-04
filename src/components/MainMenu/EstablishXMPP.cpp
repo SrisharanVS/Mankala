@@ -19,7 +19,7 @@
 #include <iostream>
 
 EstablishXMPP::EstablishXMPP(QObject* parent)
-    : QObject(parent), room_ptr(nullptr), m_regClient(nullptr), m_complianceClient(nullptr) {
+    : QObject(parent), room_ptr(nullptr), m_regClient(nullptr), m_complianceClient(nullptr), m_store(new CredentialStore(this)) {
     m_client = new QXmppClient(this);
     auto* receipts = m_client->findExtension<QXmppMessageReceiptManager>();
     if (!receipts) {
@@ -37,7 +37,9 @@ EstablishXMPP::EstablishXMPP(QObject* parent)
     // establishConnection("fromLoadingScreen", username, passwd);
     connect(m_client, &QXmppClient::connected, this, [this]() {
         emit loginSucceeded(m_location);
-        settings.saveCredentials(config);
+        m_store->saveCredentials(config.jid(), config.password());
+        m_currentJid = config.jid();
+        emit currentJidChanged();
         std::cout << "Connected to server" << std::endl;
     });
 
@@ -68,6 +70,30 @@ EstablishXMPP::EstablishXMPP(QObject* parent)
             &EstablishXMPP::handleMessage);
 }
 
+QString EstablishXMPP::currentJid() const {
+    return m_currentJid.isEmpty() ? QStringLiteral("Not Logged In") : m_currentJid;
+}
+
+void EstablishXMPP::attemptAutoLogin()
+{
+    QFuture<CredentialData> future = m_store->loadCredentials();
+    auto watcher = new QFutureWatcher<CredentialData>(this);
+
+    connect(watcher, &QFutureWatcher<CredentialData>::finished, this, [this, watcher]() {
+        CredentialData data = watcher->result();
+
+        if (!data.jid.isEmpty() && !data.password.isEmpty()) {
+            std::cout << "Auto-login: Found credentials for " << data.jid.toStdString() << std::endl;
+            this->establishConnection("AutoLogin", data.jid, data.password);
+        } else {
+            std::cout << "Auto-login: No saved credentials found." << std::endl;
+            emit loginFailed("No saved credentials");
+        }
+       watcher->deleteLater();
+    });
+    watcher->setFuture(future);
+}
+
 void EstablishXMPP::setLocation(const QString& location) {
     m_location = location;
 }
@@ -84,6 +110,8 @@ void EstablishXMPP::establishConnection(const QString& location,
               << "PASSWD: " << passwd.toStdString() << std::endl;
     config.setJid(username);
     config.setPassword(passwd);
+    m_currentJid = username;
+    emit currentJidChanged();
     config.setResource("mankala");
     config.setIgnoreSslErrors(true);
     m_client->logger()->setLoggingType(QXmppLogger::NoLogging);
@@ -170,7 +198,9 @@ void EstablishXMPP::registerAccount(const QString& server, const QString& userna
 
 void EstablishXMPP::logout() {
     m_client->disconnectFromServer();
-    settings.saveCredentials("", "");
+    m_store->clearCredentials();
+    m_currentJid.clear();
+    emit currentJidChanged();
     emit loggedOut();
     std::cout << "Logged out and credentials cleared" << std::endl;
 }

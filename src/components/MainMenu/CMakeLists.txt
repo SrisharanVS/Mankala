@@ -24,13 +24,20 @@ qt_add_qml_module(
         GameInvitePopup.qml
         GameInviteReceivedPopup.qml
     SOURCES
-        ${MAINMENU_SOURCES}
+        EstablishXMPP.cpp
+        EstablishXMPP.h
+        SettingsManager.cpp
+        SettingsManager.h
+        CredentialStore.cpp
+        CredentialStore.h
 )
 
 target_link_libraries(
     MainMenu
     PRIVATE
     Game
+    QXmpp::QXmpp
+    qt6keychain
     PUBLIC
     GameWindow
 )

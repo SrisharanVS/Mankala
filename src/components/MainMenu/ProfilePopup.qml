@@ -63,9 +63,13 @@ Rectangle {
                 
                 Text {
                     text: {
-                        let username = settings.username
-                        let atIndex = username.indexOf("/")
-                        return username !== "" ? "Logged in as: " + (atIndex > -1 ? username.slice(0, atIndex) : username) : "Not logged in"
+                        var jid = xmpp.currentJid
+                        if(!jid || jid == "Not Logged In"){
+                            return "Not Logged In"
+                        }
+                        var atIndex = jid.indexOf("/")
+                        var cleanName = (atIndex > -1) ? jid.slice(0, atIndex) : jid
+                        return "Logged in as: " + cleanName
                     }
                     font.pixelSize: 20
                     font.bold: true
@@ -432,12 +436,13 @@ Rectangle {
 
                         Text {
                             text: {
-                                let username = settings.username
-                                let atIndex = username.indexOf("/")
-                                if (username !== "") {
-                                    return "Currently logged in as:\n" + (atIndex > -1 ? username.slice(0, atIndex) : username)
+                                var jid = xmpp.currentJid
+                                if(!jid || jid == "Not Logged In"){
+                                    return "You are not currently logged in."
                                 }
-                                return "You are not currently logged in."
+                                var atIndex = jid.indexOf("/")
+                                var cleanName = (atIndex > -1) ? jid.slice(0, atIndex) : jid
+                                return "Currently logged in as:\n" + cleanName
                             }
                             font.pixelSize: 20
                             font.bold: true
@@ -450,7 +455,7 @@ Rectangle {
                             width: parent.width
                             height: 50
                             anchors.horizontalCenter: parent.horizontalCenter
-                            visible: settings.username !== ""
+                            visible: xmpp.currentJid && xmpp.currentJid !== "Not Logged In"
                             
                             Button {
                                 anchors.centerIn: parent

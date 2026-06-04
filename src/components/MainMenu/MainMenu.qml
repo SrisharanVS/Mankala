@@ -88,7 +88,8 @@ Rectangle {
     // }
 
     Component.onCompleted: {
-        xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
+        console.log("Main Menu Loaded. Checking for saved credentials...");
+        xmpp.attemptAutoLogin();
     }
 
     Connections {
@@ -96,6 +97,9 @@ Rectangle {
         onLoginSucceeded: function(location) {
             if (location === "fromProfile") {
                 successPopup.open()
+                profileLoader.active = false
+            } else if (location == "AutoLogin") {
+                console.log("UI: Auto-login successful! Updating interface...")
             }
         }
         onLoginFailed: function(reason) {
