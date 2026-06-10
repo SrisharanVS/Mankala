@@ -102,7 +102,8 @@ void Game::player1Turn(int move) {
 
 void Game::player2Turn(int move) {
     qDebug() << "THE MOVE:" << move;
-    if (playerTurn == false && m_opponent == MankalaEngineWrappers::OpponentType::AI) {
+    if (playerTurn == false &&
+        m_opponent == MankalaEngineWrappers::OpponentType::AI) {
         if (o_engine && o_rules && o_board) {
             o_engine->play(m_player2, *o_rules, *o_board);
             for (int i = 0; i < 2 * pitCount; i++) {
@@ -113,7 +114,8 @@ void Game::player2Turn(int move) {
             Q_EMIT boardChanged();
             isGameOver("player1");
         }
-    } else if (playerTurn == false && isValidMove(move) && m_opponent == MankalaEngineWrappers::OpponentType::HUMAN) {
+    } else if (playerTurn == false && isValidMove(move) &&
+               m_opponent == MankalaEngineWrappers::OpponentType::HUMAN) {
         playerTurn = true;
         o_rules->move(move - pitCount, m_player2, *o_board);
 
@@ -190,10 +192,9 @@ MankalaEngineWrappers::Player Game::finishGame(const QString& decider) {
 }
 
 void Game::applyXmppMove(const int move, const QString& player) {
-    if(player == "Player 1") {
+    if (player == "Player 1") {
         player1Turn(move);
-    }
-    else if(player == "Player 2") {
+    } else if (player == "Player 2") {
         player2Turn(move);
     }
 }
