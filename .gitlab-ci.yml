@@ -2,36 +2,10 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
-build-desktop:
-  stage: build
-  tags:
-    - linux
-  script:
-    - chmod +x setup-m-desktop.sh
-    - ./setup-m-desktop.sh
-  artifacts:
-    paths:
-      - desktop-build/
-
-suse_tumbleweed_qt69:
-  needs: [build-desktop]
-
-android_qt69:
-  needs: [build-desktop]
-
-freebsd14_qt69:
-  needs: [build-desktop]
-
-windows_qt68:
-  needs: [build-desktop]
-
-alpine_qt68:
-  needs: [build-desktop]
-
-
 include:
   - project: sysadmin/ci-utilities
     file:
+      - /gitlab-templates/reuse-lint.yml
       - /gitlab-templates/linux-qt6.yml
       - /gitlab-templates/freebsd-qt6.yml
       - /gitlab-templates/windows-qt6.yml
@@ -39,5 +13,4 @@ include:
       - /gitlab-templates/alpine-qt6.yml
       - /gitlab-templates/clang-format.yml
       - /gitlab-templates/cppcheck.yml
-      - /gitlab-templates/reuse-lint.yml
       - /gitlab-templates/yaml-lint.yml
