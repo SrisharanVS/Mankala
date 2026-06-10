@@ -17,6 +17,8 @@
 #include <QXmppRegistrationManager.h>
 #include <QXmppDiscoveryManager.h>
 #include <QXmppDiscoveryIq.h>
+#include <QXmppVCardManager.h>
+#include <QXmppVCardIq.h>
 #include <QFutureWatcher>
 #include "CredentialStore.h"
 
@@ -31,9 +33,13 @@ struct Lobby {
 class EstablishXMPP : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString currentJid READ currentJid NOTIFY currentJidChanged)
+    Q_PROPERTY(QString displayName READ displayName NOTIFY displayNameChanged)
+    Q_PROPERTY(QString avatarUrl READ avatarUrl NOTIFY avatarUrlChanged)
   public:
     explicit EstablishXMPP(QObject* parent = nullptr);
     QString currentJid() const;
+    QString displayName() const;
+    QString avatarUrl() const;
     Q_INVOKABLE void attemptAutoLogin();
     Q_INVOKABLE void establishConnection(const QString& location,
                                          const QString& username,
@@ -74,6 +80,8 @@ class EstablishXMPP : public QObject {
     bool myTurn = false;
     CredentialStore *m_store;
     QString m_currentJid;
+    QString m_displayName;
+    QString m_avatarUrl;
     QString m_regUsername;
     QString m_regPassword;
     QString m_regServer;
@@ -107,6 +115,8 @@ class EstablishXMPP : public QObject {
     void gameMoveSent(const int move, const QString& player);
     void notMyTurn();
     void currentJidChanged();
+    void displayNameChanged();
+    void avatarUrlChanged();
 };
 
 #endif // ESTABLISH_XMPP_H

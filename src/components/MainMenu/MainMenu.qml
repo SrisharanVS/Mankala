@@ -276,14 +276,14 @@ Rectangle {
                 Row {
                     anchors.centerIn: parent
                     spacing: 8
-                     Image {
-                        source: "qrc:/images/user-identity.svg"
+                    Kirigami.Icon {
+                        source: "application-menu"
                         width: 20; height: 20
-                        sourceSize: Qt.size(20, 20)
+                        color: "white"
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {
-                        text: "Profile"
+                        text: "Menu"
                         color: "white"
                         font.pixelSize: 14
                         font.bold: true

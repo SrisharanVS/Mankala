@@ -14,8 +14,14 @@
 #include <QXmppMessage.h>
 #include <QXmppMessageReceiptManager.h>
 #include <QXmppMucManager.h>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
+#include <QTimer>
+#include <QUuid>
 #include <QXmppQt6/QXmppClient.h>
 #include <QXmppQt6/QXmppLogger.h>
+#include <QXmppTask.h>
 #include <iostream>
 
 EstablishXMPP::EstablishXMPP(QObject* parent)
@@ -28,6 +34,10 @@ EstablishXMPP::EstablishXMPP(QObject* parent)
     }
     m_mucManager = new QXmppMucManager;
     m_client->addExtension(m_mucManager);
+
+    auto *vCardManager = new QXmppVCardManager;
+    m_client->addExtension(vCardManager);
+
     // m_mucManager->setAutoJoinRooms(true);
     // m_mucManager->setAutoCreateRooms(true);
     // m_mucManager->setAutoCreateInvitations(true);
@@ -40,6 +50,50 @@ EstablishXMPP::EstablishXMPP(QObject* parent)
         m_store->saveCredentials(config.jid(), config.password());
         m_currentJid = config.jid();
         emit currentJidChanged();
+        
+        auto *vCardManager = m_client->findExtension<QXmppVCardManager>();
+        if (vCardManager) {
+            QString bareJid = config.jidBare();
+            std::cout << "Fetching vCard for bare JID: " << bareJid.toStdString() << std::endl;
+            vCardManager->fetchVCard(bareJid).then(this, [this, bareJid](QXmppVCardManager::VCardIqResult &&result) {
+                if (std::holds_alternative<QXmppVCardIq>(result)) {
+                    const QXmppVCardIq &vcard = std::get<QXmppVCardIq>(result);
+                    std::cout << "vCard fetched successfully!" << std::endl;
+                    
+                    QString newName = vcard.nickName();
+                    if (newName.isEmpty()) {
+                        newName = vcard.fullName();
+                    }
+                    
+                    if (!newName.isEmpty() && m_displayName != newName) {
+                        m_displayName = newName;
+                        emit displayNameChanged();
+                    }
+
+                    QByteArray photoData = vcard.photo();
+                    if (!photoData.isEmpty()) {
+                        QString tempDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+                        QString safeJid = bareJid;
+                        QString fileName = tempDir + "/xmpp_avatar_" + safeJid.replace("@", "_").replace(".", "_") + ".jpg";
+                        QFile file(fileName);
+                        if (file.open(QIODevice::WriteOnly)) {
+                            file.write(photoData);
+                            file.close();
+                            QString fileUri = "file://" + fileName;
+                            if (m_avatarUrl != fileUri) {
+                                m_avatarUrl = fileUri;
+                                emit avatarUrlChanged();
+                            }
+                        }
+                    } else {
+                        std::cout << "No photo found in vCard." << std::endl;
+                    }
+                } else {
+                    std::cout << "Failed to fetch vCard." << std::endl;
+                }
+            });
+        }
+
         std::cout << "Connected to server" << std::endl;
     });
 
@@ -72,6 +126,14 @@ EstablishXMPP::EstablishXMPP(QObject* parent)
 
 QString EstablishXMPP::currentJid() const {
     return m_currentJid.isEmpty() ? QStringLiteral("Not Logged In") : m_currentJid;
+}
+
+QString EstablishXMPP::displayName() const {
+    return m_displayName;
+}
+
+QString EstablishXMPP::avatarUrl() const {
+    return m_avatarUrl;
 }
 
 void EstablishXMPP::attemptAutoLogin()
@@ -200,6 +262,10 @@ void EstablishXMPP::logout() {
     m_store->clearCredentials();
     m_currentJid.clear();
     emit currentJidChanged();
+    m_displayName.clear();
+    emit displayNameChanged();
+    m_avatarUrl.clear();
+    emit avatarUrlChanged();
     emit loggedOut();
     std::cout << "Logged out and credentials cleared" << std::endl;
 }
