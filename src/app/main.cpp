@@ -5,7 +5,7 @@
 */
 
 #include "../components/Game/Game.h"
-#include "../components/MainMenu/SettingsManager.h"
+
 #ifdef HAVE_QXMPP
 #include "../components/MainMenu/EstablishXMPP.h"
 #include <QXmppQt6/QXmppClient.h>
@@ -317,12 +317,10 @@ int main(int argc, char* argv[]) {
     QQmlApplicationEngine engine;
     qmlRegisterUncreatableMetaObject(MankalaEngineWrappers::staticMetaObject,
                                      "Mankala", 1, 0, "Enums", "Only enums");
-    // qmlRegisterType<Game>("Game", 1, 0, "Game");
-    // qmlRegisterType<Game>("Game", 1, 0, "Game");
     Game* game = new Game(); // dynamic allocation
     engine.rootContext()->setContextProperty("game", game);
+
 #ifdef HAVE_QXMPP
-    // qmlRegisterType<EstablishXMPP>("XMPP", 1, 0, "XMPP");
     EstablishXMPP* xmpp = new EstablishXMPP();
     engine.rootContext()->setContextProperty("xmpp", xmpp);
     QObject::connect(xmpp, &EstablishXMPP::gameMoveReceived, game,
