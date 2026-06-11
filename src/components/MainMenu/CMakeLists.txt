@@ -13,6 +13,12 @@ if(HAVE_QXMPP)
         EstablishXMPP.h
     )
 endif()
+if(HAVE_QTKEYCHAIN)
+    list(APPEND MAINMENU_SOURCES
+        CredentialStore.cpp
+        CredentialStore.h
+    )
+endif()
 
 qt_add_qml_module(
     MainMenu
@@ -24,20 +30,13 @@ qt_add_qml_module(
         GameInvitePopup.qml
         GameInviteReceivedPopup.qml
     SOURCES
-        EstablishXMPP.cpp
-        EstablishXMPP.h
-        SettingsManager.cpp
-        SettingsManager.h
-        CredentialStore.cpp
-        CredentialStore.h
+        ${MAINMENU_SOURCES}
 )
 
 target_link_libraries(
     MainMenu
     PRIVATE
     Game
-    QXmpp::QXmpp
-    qt6keychain
     PUBLIC
     GameWindow
 )
@@ -47,5 +46,12 @@ if(HAVE_QXMPP)
         MainMenu
         PRIVATE
         QXmpp::QXmpp
+    )
+endif()
+if(HAVE_QTKEYCHAIN)
+    target_link_libraries(
+        MainMenu
+        PRIVATE
+        qt6keychain
     )
 endif()

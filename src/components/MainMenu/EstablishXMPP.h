@@ -7,20 +7,20 @@
 #ifndef ESTABLISH_XMPP_H
 #define ESTABLISH_XMPP_H
 
+#include "CredentialStore.h"
 #include "SettingsManager.h"
+#include <QFutureWatcher>
 #include <QObject>
 #include <QSettings>
+#include <QXmppDiscoveryIq.h>
+#include <QXmppDiscoveryManager.h>
 #include <QXmppMessageReceiptManager.h>
 #include <QXmppMucManager.h>
 #include <QXmppQt6/QXmppClient.h>
 #include <QXmppQt6/QXmppLogger.h>
 #include <QXmppRegistrationManager.h>
-#include <QXmppDiscoveryManager.h>
-#include <QXmppDiscoveryIq.h>
-#include <QXmppVCardManager.h>
 #include <QXmppVCardIq.h>
-#include <QFutureWatcher>
-#include "CredentialStore.h"
+#include <QXmppVCardManager.h>
 
 struct Lobby {
     QString roomJid = "-1";
@@ -48,7 +48,8 @@ class EstablishXMPP : public QObject {
                                      const QString& username,
                                      const QString& passwd);
     Q_INVOKABLE void logout();
-    Q_INVOKABLE void checkCompliance(const QString& username, const QString& passwd);
+    Q_INVOKABLE void checkCompliance(const QString& username,
+                                     const QString& passwd);
     void finalizeCompliance();
     void setLocation(const QString& location);
     Q_INVOKABLE void sendGameInvite(const QString& toJid, const QString& player,
@@ -78,7 +79,7 @@ class EstablishXMPP : public QObject {
     int messageCounter = 0;
     int previousMoveIndex = 0;
     bool myTurn = false;
-    CredentialStore *m_store;
+    CredentialStore* m_store;
     QString m_currentJid;
     QString m_displayName;
     QString m_avatarUrl;
@@ -102,7 +103,8 @@ class EstablishXMPP : public QObject {
     void loggedOut();
     void registrationSucceeded();
     void registrationFailed(const QString& reason);
-    void complianceCheckResult(const QString& xepId, const QString& xepName, bool passed);
+    void complianceCheckResult(const QString& xepId, const QString& xepName,
+                               bool passed);
     void complianceCheckComplete(bool allPassed);
     void complianceCheckError(const QString& reason);
     void gameInviteSent();

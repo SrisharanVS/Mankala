@@ -21,6 +21,9 @@ find_package(Qt6 REQUIRED COMPONENTS Quick Test Multimedia)
 
 find_package(KF6 REQUIRED COMPONENTS I18n Kirigami)
 
+
+qt_standard_project_setup(REQUIRES 6.8)
+
 # Build MankalaEngine as a subdirectory
 add_subdirectory(external/mankalaengine)
 
@@ -41,7 +44,17 @@ else()
     message(STATUS "QXmppQt6 not found — XMPP multiplayer features will be disabled")
 endif()
 
-qt_standard_project_setup(REQUIRES 6.8)
+# QtKeychain is optional — depends on QXmpp being available
+if(HAVE_QXMPP)
+    find_package(Qt6Keychain QUIET)
+    if(Qt6Keychain_FOUND)
+        set(HAVE_QTKEYCHAIN TRUE)
+        add_definitions(-DHAVE_QTKEYCHAIN)
+    else()
+        set(HAVE_QTKEYCHAIN FALSE)
+        message(STATUS "Qt6Keychain not found — credential storage will be disabled")
+    endif()
+endif()
 
 add_subdirectory(src)
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

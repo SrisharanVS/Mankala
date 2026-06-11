@@ -6,8 +6,8 @@
 #ifndef CREDENTIALSTORE_H
 #define CREDENTIALSTORE_H
 
-#include <QObject>
 #include <QFuture>
+#include <QObject>
 #include <QString>
 
 struct CredentialData {
@@ -15,17 +15,16 @@ struct CredentialData {
     QString password;
 };
 
-class CredentialStore : public QObject
-{
+class CredentialStore : public QObject {
     Q_OBJECT
 
-public:
-    explicit CredentialStore(QObject *parent = nullptr);
-    QFuture<void> saveCredentials(const QString &jid, const QString &password);
+  public:
+    explicit CredentialStore(QObject* parent = nullptr);
+    QFuture<void> saveCredentials(const QString& jid, const QString& password);
     QFuture<CredentialData> loadCredentials();
     QFuture<void> clearCredentials();
 
-private:
+  private:
     QString serviceName() const { return "MankalaNextGen"; }
     QString keyName() const { return "xmpp_data"; }
 };
