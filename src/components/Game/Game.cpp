@@ -188,7 +188,7 @@ MankalaEngineWrappers::Player Game::finishGame(const QString& decider) {
         }
     }
     Q_EMIT boardChanged();
-    // return MankalaEngineWrappers::PLAYER_1;
+    return MankalaEngineWrappers::PLAYER_1;
 }
 
 void Game::applyXmppMove(const int move, const QString& player) {
