@@ -13,6 +13,12 @@ if(HAVE_QXMPP)
         EstablishXMPP.h
     )
 endif()
+if(HAVE_QTKEYCHAIN)
+    list(APPEND MAINMENU_SOURCES
+        CredentialStore.cpp
+        CredentialStore.h
+    )
+endif()
 
 qt_add_qml_module(
     MainMenu
@@ -40,5 +46,12 @@ if(HAVE_QXMPP)
         MainMenu
         PRIVATE
         QXmpp::QXmpp
+    )
+endif()
+if(HAVE_QTKEYCHAIN)
+    target_link_libraries(
+        MainMenu
+        PRIVATE
+        qt6keychain
     )
 endif()

@@ -88,7 +88,8 @@ Rectangle {
     // }
 
     Component.onCompleted: {
-        xmpp.establishConnection("fromProfile", settings.getUsername(), settings.getPassword())
+        console.log("Main Menu Loaded. Checking for saved credentials...");
+        xmpp.attemptAutoLogin();
     }
 
     Connections {
@@ -96,6 +97,9 @@ Rectangle {
         onLoginSucceeded: function(location) {
             if (location === "fromProfile") {
                 successPopup.open()
+                profileLoader.active = false
+            } else if (location == "AutoLogin") {
+                console.log("UI: Auto-login successful! Updating interface...")
             }
         }
         onLoginFailed: function(reason) {
@@ -272,14 +276,14 @@ Rectangle {
                 Row {
                     anchors.centerIn: parent
                     spacing: 8
-                     Image {
-                        source: "qrc:/images/user-identity.svg"
+                    Kirigami.Icon {
+                        source: "application-menu"
                         width: 20; height: 20
-                        sourceSize: Qt.size(20, 20)
+                        color: "white"
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Text {
-                        text: "Profile"
+                        text: "Menu"
                         color: "white"
                         font.pixelSize: 14
                         font.bold: true
